@@ -1,0 +1,2425 @@
+<!DOCTYPE html>
+<html lang="fa" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DentLin Connect – Premium Dental Network Platform</title>
+  <meta name="description" content="DentLin Connect – Premium platform for dentures, removable prosthetics, dental clinic locator, advertising services, and recruitment with full admin control." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#020617" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DentLin Connect – Premium Dental Network Platform" />
+  <meta property="og:description" content="Smart dental network for dentures & removable prosthetics, clinic locator, advertising studio and recruitment – with full admin control." />
+  <meta property="og:url" content="https://your-domain.com/" />
+  <meta property="og:image" content="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f9b7.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="DentLin Connect – Premium Dental Network Platform" />
+  <meta name="twitter:description" content="Smart dental network for dentures, clinic locator, advertising studio and recruitment." />
+  <meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f9b7.svg" />
+
+  <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f9b7.svg" />
+
+  <!-- Tailwind CSS via CDN (v4 browser build) -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <!-- Leaflet Map -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <style>
+    :root {
+      color-scheme: dark light;
+      --glass-bg: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 18px 45px rgba(15, 23, 42, 0.58);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.3);
+      --bg-gradient: radial-gradient(circle at top left, #0ea5e9 0, #020617 40%, #020617 100%);
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+    }
+
+    .glass-soft {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: conic-gradient(from 180deg at 50% 50%, rgba(56, 189, 248, 0.15), rgba(59, 130, 246, 0.22), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .btn-primary:hover::before {
+      opacity: 1;
+    }
+
+    .btn-primary span {
+      position: relative;
+      z-index: 10;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .page-active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.7s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.55);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.85);
+    }
+
+    #map {
+      height: 320px;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+
+    .dark body {
+      background: radial-gradient(circle at top left, #0f172a 0, #020617 45%, #020617 100%);
+    }
+
+    .toast-container {
+      position: fixed;
+      z-index: 9999;
+      right: 1rem;
+      bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .rtl {
+      direction: rtl;
+    }
+
+    .ltr {
+      direction: ltr;
+    }
+
+    .card-hover {
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+    }
+
+    .card-hover:hover {
+      transform: translateY(-6px) translateZ(0);
+      box-shadow: 0 30px 70px rgba(15, 23, 42, 0.9);
+      border-color: rgba(56, 189, 248, 0.5);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(8, 47, 73, 0.95));
+    }
+
+    .pill {
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 antialiased">
+  <div id="app" class="flex min-h-screen flex-col">
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-sky-500/20 bg-slate-900/70 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-400 via-cyan-300 to-blue-600 shadow-lg shadow-sky-800/60">
+            <span class="text-2xl font-semibold text-slate-950">D</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-semibold tracking-wide text-slate-100" data-i18n="brandName">DentLin Connect</span>
+              <span class="pill bg-sky-500/10 px-2 py-0.5 text-[0.65rem] font-medium uppercase tracking-wide text-sky-300">Premium</span>
+            </div>
+            <p class="text-[0.7rem] text-slate-400" data-i18n="brandTag">Dental Network · Dentures · Clinics · Media Studio</p>
+          </div>
+        </div>
+
+        <nav class="hidden items-center gap-5 text-xs font-medium text-slate-200/80 md:flex">
+          <button class="transition hover:text-sky-300" data-nav="home" data-i18n="navHome">خانه</button>
+          <button class="transition hover:text-sky-300" data-nav="ask" data-i18n="navAsk">پرسش دندانپزشکی</button>
+          <button class="transition hover:text-sky-300" data-nav="clinics" data-i18n="navClinics">کلینیک‌ها و قیمت‌ها</button>
+          <button class="transition hover:text-sky-300" data-nav="advertising" data-i18n="navAds">تبلیغات و محتوا</button>
+          <button class="transition hover:text-sky-300" data-nav="recruitment" data-i18n="navJobs">استخدام</button>
+          <button class="pill border border-sky-500/50 bg-sky-500/10 px-3 py-1 text-[0.7rem] text-sky-200 shadow-sm shadow-sky-900/50 transition hover:bg-sky-500/20" data-nav="admin-login" data-i18n="navAdmin">پنل مدیر</button>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <!-- Language Switcher -->
+          <select id="langSwitcher" class="pill bg-slate-900/70 px-2.5 py-1 text-[0.7rem] text-slate-200 shadow-inner shadow-slate-900/70 ring-1 ring-slate-700/70 focus:outline-none focus:ring-2 focus:ring-sky-400/70">
+            <option value="fa">FA</option>
+            <option value="en">EN</option>
+            <option value="ar">AR</option>
+          </select>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggle" class="relative flex h-8 w-14 items-center rounded-full bg-slate-900/80 px-1 shadow-inner shadow-slate-900/80 ring-1 ring-slate-600/80 transition hover:ring-sky-400/80">
+            <span class="absolute inset-y-0 left-1 flex items-center justify-center text-[0.65rem] text-slate-400"><span class="material-symbols-outlined">☀</span></span>
+            <span class="absolute inset-y-0 right-1 flex items-center justify-center text-[0.65rem] text-sky-300"><span class="material-symbols-outlined">☾</span></span>
+            <span id="themeKnob" class="relative h-6 w-6 translate-x-0 rounded-full bg-slate-200 shadow-md shadow-slate-900/80 transition-transform"></span>
+          </button>
+
+          <!-- Mobile Menu -->
+          <button id="mobileMenuToggle" class="ml-2 inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-600/70 bg-slate-900/70 text-slate-200 shadow-sm shadow-slate-900/80 md:hidden">
+            <span class="material-symbols-outlined text-lg">≡</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Nav -->
+      <div id="mobileNav" class="glass-soft mx-3 mb-3 hidden rounded-2xl border border-slate-700/70 px-4 py-3 text-xs text-slate-100 md:hidden">
+        <div class="flex flex-col gap-2">
+          <button class="text-left transition hover:text-sky-300" data-nav="home" data-i18n="navHome">خانه</button>
+          <button class="text-left transition hover:text-sky-300" data-nav="ask" data-i18n="navAsk">پرسش دندانپزشکی</button>
+          <button class="text-left transition hover:text-sky-300" data-nav="clinics" data-i18n="navClinics">کلینیک‌ها و قیمت‌ها</button>
+          <button class="text-left transition hover:text-sky-300" data-nav="advertising" data-i18n="navAds">تبلیغات و محتوا</button>
+          <button class="text-left transition hover:text-sky-300" data-nav="recruitment" data-i18n="navJobs">استخدام</button>
+          <button class="mt-1 text-left font-semibold text-sky-300" data-nav="admin-login" data-i18n="navAdmin">ورود مدیر</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+      <!-- Home Page -->
+      <section id="page-home" class="page page-active fade-in-up">
+        <div class="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-center">
+          <div class="space-y-6">
+            <div class="inline-flex items-center gap-2 pill bg-sky-500/10 px-3 py-1 text-[0.7rem] font-medium text-sky-200 ring-1 ring-sky-400/40">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow shadow-emerald-500/80"></span>
+              <span data-i18n="homeBadge">سیستم هوشمند ارجاع بیماران دندانپزشکی</span>
+            </div>
+
+            <h1 class="text-balance text-3xl font-semibold tracking-tight text-slate-50 sm:text-4xl lg:text-5xl" data-i18n="homeTitle">
+              پلتفرم لوکس دندان‌پزشکی برای دندان‌های کامل و لبخند مطمئن
+            </h1>
+
+            <p class="max-w-xl text-sm leading-relaxed text-slate-300" data-i18n="homeSubtitle">
+              DentLin Connect شبکه‌ای متصل از کلینیک‌های دندانپزشکی، لابراتوارهای پروتز، خدمات تولید محتوا و سیستم استخدام است که به‌صورت هوشمند بیماران را به بهترین مراکز معرفی می‌کند و از هر بیمار جدید کمیسیون شفاف دریافت می‌کند.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <button data-nav="clinics" class="btn-primary pill bg-sky-500 px-5 py-2.5 text-xs font-semibold text-slate-950 shadow-lg shadow-sky-900/70 transition hover:bg-sky-400">
+                <span data-i18n="ctaFindClinic">یافتن نزدیک‌ترین کلینیک</span>
+              </button>
+              <button data-nav="ask" class="pill border border-sky-500/60 bg-slate-900/60 px-5 py-2.5 text-xs font-semibold text-sky-100 shadow-md shadow-slate-900/80 transition hover:border-sky-400 hover:bg-slate-900/80">
+                <span data-i18n="ctaAskQuestion">ثبت پرسش دندانپزشکی</span>
+              </button>
+              <button data-nav="ask" class="pill border border-emerald-400/70 bg-emerald-500/10 px-4 py-2 text-[0.7rem] font-medium text-emerald-200 shadow-sm shadow-emerald-900/70 transition hover:bg-emerald-500/20" data-i18n="ctaFreeConsult">
+                رزرو مشاوره رایگان تلفنی
+              </button>
+            </div>
+
+            <div class="grid gap-3 text-[0.7rem] text-slate-300 sm:grid-cols-3">
+              <div class="glass-soft card-hover rounded-2xl border border-sky-500/20 px-4 py-3">
+                <p class="font-semibold text-sky-200" data-i18n="homeCard1Title">پروتزهای متحرک و دندان مصنوعی</p>
+                <p class="mt-1 text-[0.68rem] text-slate-300" data-i18n="homeCard1Body">
+                  طراحی، ساخت و تنظیم دنچرهای لوکس با استانداردهای لابراتواری روز و پیگیری کامل بیمار.
+                </p>
+              </div>
+              <div class="glass-soft card-hover rounded-2xl border border-sky-500/20 px-4 py-3">
+                <p class="font-semibold text-sky-200" data-i18n="homeCard2Title">شبکه ارجاع به کلینیک‌ها</p>
+                <p class="mt-1 text-[0.68rem] text-slate-300" data-i18n="homeCard2Body">
+                  بیمار پرسش خود را ثبت می‌کند، ما بهترین کلینیک همکار را پیشنهاد می‌دهیم و شما کمیسیون شفاف دریافت می‌کنید.
+                </p>
+              </div>
+              <div class="glass-soft card-hover rounded-2xl border border-sky-500/20 px-4 py-3">
+                <p class="font-semibold text-sky-200" data-i18n="homeCard3Title">استودیو محتوای دندانپزشکی</p>
+                <p class="mt-1 text-[0.68rem] text-slate-300" data-i18n="homeCard3Body">
+                  طراحی گرافیک، تولید محتوا و ویدئو‌های حرفه‌ای برای کلینیک‌ها و لابراتوارهای دندانپزشکی.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-4 text-[0.68rem] text-slate-300">
+              <div class="flex items-center gap-2">
+                <span class="h-6 w-6 rounded-full bg-emerald-500/20 text-center text-xs leading-6 text-emerald-300">✓</span>
+                <span data-i18n="homePoint1">فرم‌ها و پنل مدیریت کاملاً فعال و بدون اطلاعات نمایشی</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="h-6 w-6 rounded-full bg-sky-500/20 text-center text-xs leading-6 text-sky-300">✓</span>
+                <span data-i18n="homePoint2">زیرساخت فرانت‌اند با ذخیره‌سازی محلی برای دموی زنده</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right visual -->
+          <div class="relative">
+            <div class="absolute -left-14 -top-10 h-32 w-32 rounded-full bg-sky-500/40 blur-3xl"></div>
+            <div class="absolute -right-16 bottom-0 h-40 w-40 rounded-full bg-cyan-400/30 blur-3xl"></div>
+
+            <div class="glass-soft relative overflow-hidden rounded-3xl border border-sky-400/40 p-4">
+              <div class="absolute inset-x-10 top-0 h-40 rounded-full bg-sky-500/30 blur-3xl"></div>
+
+              <div class="relative flex flex-col gap-4">
+                <div class="flex items-center justify-between text-[0.7rem] text-slate-200">
+                  <div>
+                    <p class="font-semibold" data-i18n="heroWidgetTitle">داشبورد شبکه دندانپزشکی</p>
+                    <p class="text-[0.68rem] text-slate-300" data-i18n="heroWidgetSubtitle">نمای لحظه‌ای از وضعیت سیستم</p>
+                  </div>
+                  <div class="pill bg-slate-900/60 px-2 py-1 text-[0.6rem] text-slate-300">
+                    <span data-i18n="heroWidgetStatus">Active · Encrypted</span>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 text-[0.7rem]">
+                  <div class="rounded-2xl bg-slate-900/60 p-3 ring-1 ring-sky-500/30">
+                    <p class="text-[0.65rem] text-slate-400" data-i18n="heroStat1Label">کلینیک‌های متصل</p>
+                    <p id="heroClinicsCount" class="mt-1 text-lg font-semibold text-sky-300">0</p>
+                    <p class="mt-1 text-[0.6rem] text-emerald-300" data-i18n="heroStat1Delta">+ امشب ۲ مرکز جدید</p>
+                  </div>
+                  <div class="rounded-2xl bg-slate-900/60 p-3 ring-1 ring-emerald-500/30">
+                    <p class="text-[0.65rem] text-slate-400" data-i18n="heroStat2Label">پرسش‌های ثبت‌شده</p>
+                    <p id="heroQuestionsCount" class="mt-1 text-lg font-semibold text-emerald-300">0</p>
+                    <p class="mt-1 text-[0.6rem] text-emerald-200/90" data-i18n="heroStat2Delta">پاسخ توسط ادمین، نه کلینیک</p>
+                  </div>
+                  <div class="rounded-2xl bg-slate-900/60 p-3 ring-1 ring-fuchsia-500/30">
+                    <p class="text-[0.65rem] text-slate-400" data-i18n="heroStat3Label">درخواست‌های تبلیغات</p>
+                    <p id="heroOrdersCount" class="mt-1 text-lg font-semibold text-fuchsia-300">0</p>
+                    <p class="mt-1 text-[0.6rem] text-fuchsia-200/90" data-i18n="heroStat3Delta">خدمات حرفه‌ای مدیکال</p>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-slate-900/70 p-3 text-[0.68rem] text-slate-200">
+                  <div class="flex items-center justify-between">
+                    <p class="font-medium" data-i18n="heroChartTitle">نمودار رشد شبکه</p>
+                    <span class="pill bg-emerald-500/10 px-2 py-0.5 text-[0.6rem] text-emerald-300" id="heroGrowthLabel">+0%</span>
+                  </div>
+                  <canvas id="heroSparkline" class="mt-2 h-16 w-full"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Services Summary -->
+        <section class="mt-12 grid gap-6 rounded-3xl border border-sky-500/30 bg-slate-900/60 p-5 shadow-2xl shadow-slate-950/90 backdrop-blur-2xl md:grid-cols-[1.3fr_1fr]">
+          <div class="space-y-4 text-[0.8rem] text-slate-200">
+            <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+              <span class="h-6 w-6 rounded-xl bg-sky-500/20 text-center text-base leading-6 text-sky-300">◆</span>
+              <span data-i18n="homeServicesTitle">چه خدماتی ارائه می‌دهیم؟</span>
+            </h2>
+            <ul class="grid gap-2 text-[0.75rem] md:grid-cols-2">
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                <span data-i18n="homeServices1">طراحی و ساخت پروتزهای متحرک، پارسیل و دنچر کامل با پیگیری پس از تحویل.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                <span data-i18n="homeServices2">ارجاع هوشمند بیماران به نزدیک‌ترین کلینیک همکار با قابلیت محاسبه مسیر روی نقشه.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                <span data-i18n="homeServices3">استودیوی تبلیغات دندانپزشکی: برندینگ، طراحی هویت بصری و ویدئو مارکتینگ.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+                <span data-i18n="homeServices4">سیستم استخدام برای نیروهای مرتبط و غیرمرتبط با دندانپزشکی با مدیریت کامل آگهی‌ها.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="flex flex-col justify-between gap-4 rounded-2xl bg-slate-950/60 p-4 text-[0.75rem] text-slate-200">
+            <div>
+              <p class="text-[0.7rem] font-semibold tracking-wide text-sky-300" data-i18n="homeSystemTitle">سیستم کمیسیون شفاف</p>
+              <p class="mt-1 text-[0.7rem] text-slate-300" data-i18n="homeSystemBody">
+                هر بیمار جدیدی که از طریق پلتفرم به کلینیک‌های همکار معرفی می‌شود، کمیسیون توافق‌شده به حساب شما ثبت می‌گردد. تمام این فرآیند در پنل مدیر قابل پیگیری است.
+              </p>
+            </div>
+            <button data-nav="admin-login" class="pill border border-sky-500/40 bg-sky-500/10 px-4 py-2 text-[0.7rem] font-medium text-sky-200 transition hover:bg-sky-500/20" data-i18n="homeSystemCta">
+              ورود به داشبورد مدیریتی
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <!-- Ask a Dental Question Page -->
+      <section id="page-ask" class="page">
+        <div class="grid gap-8 md:grid-cols-[1.1fr_1fr]">
+          <div class="glass-soft rounded-3xl border border-sky-500/30 p-5 shadow-2xl">
+            <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+              <span class="h-7 w-7 rounded-2xl bg-sky-500/20 text-center text-base leading-7 text-sky-300">?</span>
+              <span data-i18n="askTitle">پرسش دندانپزشکی خود را ثبت کنید</span>
+            </h2>
+            <p class="mt-1 text-[0.75rem] text-slate-300" data-i18n="askSubtitle">
+              تیم ادمین پس از بررسی، با شما تماس خواهد گرفت. شماره تماس شما فقط برای هماهنگی استفاده می‌شود و در اختیار کلینیک‌ها قرار نمی‌گیرد.
+            </p>
+
+            <form id="questionForm" class="mt-4 space-y-4 text-[0.8rem]">
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="space-y-1">
+                  <span class="text-[0.75rem] text-slate-200" data-i18n="askFullName">نام و نام خانوادگی</span>
+                  <input required name="fullName" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/60 px-3 py-2 text-[0.75rem] text-slate-100 shadow-inner shadow-slate-950/80 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-[0.75rem] text-slate-200" data-i18n="askPhone">شماره تماس</span>
+                  <input required name="phone" type="tel" pattern="[0-9+\-\s]{6,}" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/60 px-3 py-2 text-[0.75rem] text-slate-100 shadow-inner shadow-slate-950/80 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                </label>
+              </div>
+
+              <label class="space-y-1">
+                <span class="text-[0.75rem] text-slate-200" data-i18n="askCategory">موضوع / دسته‌بندی</span>
+                <select required name="category" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/60 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400">
+                  <option value="pain" data-i18n="askCatPain">درد دندان / عصب‌کشی</option>
+                  <option value="denture" data-i18n="askCatDenture">دندان مصنوعی / دنچر</option>
+                  <option value="prosthetic" data-i18n="askCatProsthetic">پروتز متحرک / پارسیل</option>
+                  <option value="injury" data-i18n="askCatInjury">آسیب و شکستگی دندان</option>
+                  <option value="implant" data-i18n="askCatImplant">ایمپلنت و جراحی</option>
+                  <option value="other" data-i18n="askCatOther">سایر موارد</option>
+                </select>
+              </label>
+
+              <label class="space-y-1">
+                <span class="text-[0.75rem] text-slate-200" data-i18n="askQuestionLabel">شرح کامل مشکل</span>
+                <textarea required name="question" rows="4" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/60 px-3 py-2 text-[0.75rem] text-slate-100 shadow-inner shadow-slate-950/80 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" placeholder="..." data-i18n-placeholder="askQuestionPlaceholder"></textarea>
+              </label>
+
+              <label class="space-y-1">
+                <span class="text-[0.75rem] text-slate-200" data-i18n="askPhotoLabel">آپلود عکس (اختیاری)</span>
+                <input name="photo" type="file" accept="image/*" class="block w-full text-[0.7rem] text-slate-300 file:mr-3 file:rounded-xl file:border-0 file:bg-sky-500/20 file:px-3 file:py-1.5 file:text-[0.7rem] file:font-medium file:text-sky-100 hover:file:bg-sky-500/30" />
+                <p class="text-[0.65rem] text-slate-400" data-i18n="askPhotoHint">حداکثر حجم پیشنهادی ۲ مگابایت. عکس واضح از ناحیه درگیر ارسال کنید.</p>
+              </label>
+
+              <button type="submit" class="btn-primary pill w-full bg-sky-500 px-5 py-2.5 text-[0.8rem] font-semibold text-slate-950 shadow-lg shadow-sky-900/70 transition hover:bg-sky-400" data-i18n="askSubmit">
+                ارسال پرسش برای ادمین
+              </button>
+            </form>
+          </div>
+
+          <aside class="space-y-4 text-[0.75rem] text-slate-200">
+            <div class="glass-soft rounded-3xl border border-emerald-400/30 p-4">
+              <p class="text-[0.75rem] font-semibold text-emerald-300" data-i18n="askInfoTitle">چگونه کار می‌کند؟</p>
+              <ol class="mt-2 list-decimal space-y-1 pl-4 text-[0.72rem] text-slate-200">
+                <li data-i18n="askInfo1">پرسش و اطلاعات تماس خود را در فرم کنار ثبت می‌کنید.</li>
+                <li data-i18n="askInfo2">در کمتر از ۲۴ ساعت، ادمین با شما تماس می‌گیرد و مشکل را دقیق‌تر بررسی می‌کند.</li>
+                <li data-i18n="askInfo3">در صورت نیاز، نزدیک‌ترین کلینیک یا لابراتوار همکار به شما معرفی می‌شود.</li>
+              </ol>
+            </div>
+            <div class="glass-soft rounded-3xl border border-slate-600/40 p-4">
+              <p class="text-[0.75rem] font-semibold text-sky-200" data-i18n="askPrivacyTitle">حفظ حریم خصوصی</p>
+              <p class="mt-1 text-[0.72rem] text-slate-300" data-i18n="askPrivacyBody">
+                اطلاعات شما نزد پلتفرم محفوظ است و بدون هماهنگی در اختیار هیچ کلینیکی قرار داده نمی‌شود. تماس اولیه فقط توسط تیم ادمین انجام می‌شود.
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Clinic Locator & Prices Page -->
+      <section id="page-clinics" class="page">
+        <div class="grid gap-6 lg:grid-cols-[1.15fr_1.1fr]">
+          <div class="glass-soft rounded-3xl border border-sky-500/30 p-5">
+            <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+              <span class="h-7 w-7 rounded-2xl bg-sky-500/20 text-center text-base leading-7 text-sky-300">◎</span>
+              <span data-i18n="clinicsTitle">یافتن نزدیک‌ترین کلینیک یا لابراتوار</span>
+            </h2>
+            <p class="mt-1 text-[0.75rem] text-slate-300" data-i18n="clinicsSubtitle">
+              سرویس مورد نظر خود را انتخاب کنید تا نزدیک‌ترین مرکز همکار روی نقشه و با قیمت شفاف نمایش داده شود.
+            </p>
+
+            <div class="mt-4 space-y-3 text-[0.75rem]">
+              <div class="grid gap-3 md:grid-cols-[1.2fr_0.9fr]">
+                <label class="space-y-1">
+                  <span class="text-slate-200" data-i18n="clinicsServiceLabel">انتخاب خدمت دندانپزشکی</span>
+                  <select id="clinicServiceSelect" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/70 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400"></select>
+                </label>
+                <div class="flex gap-2">
+                  <button id="btnUseLocation" class="pill flex-1 border border-emerald-400/60 bg-emerald-500/10 px-3 py-2 text-[0.7rem] font-medium text-emerald-100 shadow-sm shadow-emerald-900/70 transition hover:bg-emerald-500/20" data-i18n="clinicsUseLocation">
+                    استفاده از موقعیت من
+                  </button>
+                  <button id="btnResetLocation" class="pill border border-slate-500/60 bg-slate-900/80 px-3 py-2 text-[0.7rem] text-slate-200 transition hover:bg-slate-900/90" data-i18n="clinicsReset">
+                    ریست
+                  </button>
+                </div>
+              </div>
+
+              <div id="map" class="mt-2"></div>
+
+              <div id="nearestClinicInfo" class="mt-3 rounded-2xl border border-slate-600/60 bg-slate-950/70 p-3 text-[0.72rem] text-slate-200 hidden"></div>
+            </div>
+          </div>
+
+          <div class="space-y-4 text-[0.75rem]">
+            <div class="glass-soft rounded-3xl border border-sky-500/30 p-4">
+              <div class="flex items-center justify-between gap-4">
+                <p class="text-[0.78rem] font-semibold text-sky-200" data-i18n="pricesTitle">لیست قیمت خدمات انتخاب‌شده</p>
+                <button data-nav="admin-login" class="pill border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[0.68rem] text-sky-100 transition hover:bg-sky-500/20" data-i18n="pricesManageCta">
+                  مدیریت قیمت‌ها (ادمین)
+                </button>
+              </div>
+              <div id="servicePriceList" class="mt-3 space-y-2 text-[0.72rem] text-slate-200"></div>
+            </div>
+
+            <div class="glass-soft rounded-3xl border border-slate-600/40 p-4">
+              <p class="text-[0.78rem] font-semibold text-sky-200" data-i18n="clinicsHowTitle">چگونه کلینیک‌ها را اضافه می‌کنیم؟</p>
+              <p class="mt-1 text-[0.72rem] text-slate-300" data-i18n="clinicsHowBody">
+                از طریق پنل ادمین می‌توانید کلینیک‌های جدید، لابراتوارها و خدمات آن‌ها را به‌همراه موقعیت دقیق روی نقشه ثبت کنید. موقعیت روی نقشه با مختصات جغرافیایی یا دکمه «استفاده از موقعیت من» قابل تنظیم است.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advertising / Marketing Services Page -->
+      <section id="page-advertising" class="page">
+        <div class="glass-soft rounded-3xl border border-sky-500/30 p-5">
+          <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+                <span class="h-7 w-7 rounded-2xl bg-fuchsia-500/20 text-center text-base leading-7 text-fuchsia-300">✦</span>
+                <span data-i18n="adsTitle">استودیو تبلیغات و محتوای دندانپزشکی</span>
+              </h2>
+              <p class="mt-1 max-w-xl text-[0.75rem] text-slate-300" data-i18n="adsSubtitle">
+                از طراحی هویت بصری تا تولید ویدئوهای حرفه‌ای، همه‌چیز برای برندینگ کلینیک و لابراتوار شما در یک پنل شفاف و قابل مدیریت توسط ادمین.
+              </p>
+            </div>
+            <button data-nav="admin-login" class="pill border border-fuchsia-400/50 bg-fuchsia-500/10 px-4 py-2 text-[0.7rem] font-medium text-fuchsia-100 transition hover:bg-fuchsia-500/20" data-i18n="adsAdminCta">
+              مدیریت تعرفه‌ها و سفارش‌ها
+            </button>
+          </div>
+
+          <div class="mt-5 grid gap-4 md:grid-cols-3">
+            <div class="glass card-hover flex flex-col justify-between rounded-2xl border border-fuchsia-400/40 p-4 text-[0.75rem]">
+              <div>
+                <p class="text-[0.78rem] font-semibold text-fuchsia-200" data-i18n="adsGraphicTitle">طراحی گرافیک</p>
+                <p class="mt-1 text-[0.72rem] text-slate-200" data-i18n="adsGraphicBody">
+                  طراحی لوگو، کارت ویزیت، ست اداری، استوری و پست اینستاگرام اختصاصی برای حوزه دندانپزشکی.
+                </p>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-[0.7rem]">
+                <span class="text-slate-300" data-i18n="adsFrom">شروع از</span>
+                <span id="price-graphic" class="font-semibold text-fuchsia-200">–</span>
+              </div>
+            </div>
+
+            <div class="glass card-hover flex flex-col justify-between rounded-2xl border border-sky-400/40 p-4 text-[0.75rem]">
+              <div>
+                <p class="text-[0.78rem] font-semibold text-sky-200" data-i18n="adsContentTitle">تولید محتوا</p>
+                <p class="mt-1 text-[0.72rem] text-slate-200" data-i18n="adsContentBody">
+                  تولید تقویم محتوایی، کپشن‌نویسی تخصصی، تدوین استراتژی انتشار و آنالیز رشد شبکه‌های اجتماعی.
+                </p>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-[0.7rem]">
+                <span class="text-slate-300" data-i18n="adsFrom">شروع از</span>
+                <span id="price-content" class="font-semibold text-sky-200">–</span>
+              </div>
+            </div>
+
+            <div class="glass card-hover flex flex-col justify-between rounded-2xl border border-emerald-400/40 p-4 text-[0.75rem]">
+              <div>
+                <p class="text-[0.78rem] font-semibold text-emerald-200" data-i18n="adsVideoTitle">ویدئوگرافی و عکاسی</p>
+                <p class="mt-1 text-[0.72rem] text-slate-200" data-i18n="adsVideoBody">
+                  عکاسی تخصصی از کلینیک و تیم، ویدئوهای قبل/بعد درمان و تیزرهای تبلیغاتی کوتاه برای شبکه‌های اجتماعی.
+                </p>
+              </div>
+              <div class="mt-3 flex items-center justify-between text-[0.7rem]">
+                <span class="text-slate-300" data-i18n="adsFrom">شروع از</span>
+                <span id="price-video" class="font-semibold text-emerald-200">–</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="adOrderForm" class="mt-6 grid gap-4 rounded-3xl border border-slate-600/50 bg-slate-950/70 p-4 text-[0.75rem] md:grid-cols-[1.1fr_1fr]">
+            <div class="space-y-3">
+              <p class="text-[0.78rem] font-semibold text-sky-200" data-i18n="adsFormTitle">ثبت سفارش خدمات تبلیغاتی</p>
+              <div class="grid gap-3 sm:grid-cols-2">
+                <label class="space-y-1">
+                  <span class="text-slate-200" data-i18n="adsFormName">نام و نام کلینیک / لابراتوار</span>
+                  <input required name="client" class="w-full rounded-2xl border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                </label>
+                <label class="space-y-1">
+                  <span class="text-slate-200" data-i18n="adsFormPhone">شماره تماس</span>
+                  <input required name="phone" type="tel" class="w-full rounded-2xl border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                </label>
+              </div>
+
+              <label class="space-y-1">
+                <span class="text-slate-200" data-i18n="adsFormService">نوع خدمت</span>
+                <select required name="service" class="w-full rounded-2xl border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400">
+                  <option value="graphic" data-i18n="adsGraphicTitle">طراحی گرافیک</option>
+                  <option value="content" data-i18n="adsContentTitle">تولید محتوا</option>
+                  <option value="video" data-i18n="adsVideoTitle">ویدئوگرافی و عکاسی</option>
+                </select>
+              </label>
+
+              <label class="space-y-1">
+                <span class="text-slate-200" data-i18n="adsFormDetails">توضیح مختصر پروژه</span>
+                <textarea required name="details" rows="3" class="w-full rounded-2xl border border-slate-600/70 bg-slate-900/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" placeholder="مثلاً طراحی هویت بصری برای کلینیک جدید در شمال تهران"></textarea>
+              </label>
+
+              <button type="submit" class="btn-primary pill w-full bg-fuchsia-500 px-5 py-2.5 text-[0.78rem] font-semibold text-slate-950 shadow-lg shadow-fuchsia-900/80 transition hover:bg-fuchsia-400" data-i18n="adsFormSubmit">
+                ارسال درخواست و دریافت تماس مشاوره
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <p class="text-[0.78rem] font-semibold text-slate-200" data-i18n="adsFormNotesTitle">نکات همکاری</p>
+              <ul class="space-y-1 text-[0.7rem] text-slate-300">
+                <li data-i18n="adsFormNote1">تمام قیمت‌ها از طریق پنل ادمین در لحظه قابل ویرایش هستند.</li>
+                <li data-i18n="adsFormNote2">پس از ثبت سفارش، در بازه حداکثر ۲۴ ساعته برای هماهنگی تماس گرفته می‌شود.</li>
+                <li data-i18n="adsFormNote3">در صورت نیاز به قرارداد رسمی، نسخه PDF برای شما ارسال خواهد شد.</li>
+              </ul>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Recruitment Page -->
+      <section id="page-recruitment" class="page">
+        <div class="glass-soft rounded-3xl border border-sky-500/30 p-5">
+          <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+                <span class="h-7 w-7 rounded-2xl bg-emerald-500/20 text-center text-base leading-7 text-emerald-300">★</span>
+                <span data-i18n="jobsTitle">فرصت‌های شغلی در شبکه دندانپزشکی</span>
+              </h2>
+              <p class="mt-1 max-w-xl text-[0.75rem] text-slate-300" data-i18n="jobsSubtitle">
+                سیستم استخدام برای موقعیت‌های مرتبط (دندانپزشکی) و غیرمرتبط (اداری، خدماتی و فنی) با مدیریت کامل آگهی‌ها توسط ادمین.
+              </p>
+            </div>
+            <button data-nav="admin-login" class="pill border border-emerald-400/60 bg-emerald-500/10 px-4 py-2 text-[0.7rem] font-medium text-emerald-100 transition hover:bg-emerald-500/20" data-i18n="jobsAdminCta">
+              مدیریت آگهی‌های استخدام
+            </button>
+          </div>
+
+          <div class="mt-6 grid gap-4 md:grid-cols-2">
+            <div>
+              <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                <p class="font-semibold" data-i18n="jobsDentistryTitle">موقعیت‌های مرتبط با دندانپزشکی</p>
+              </div>
+              <div id="jobs-dentistry" class="mt-3 space-y-3 text-[0.72rem]"></div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                <p class="font-semibold" data-i18n="jobsOtherTitle">موقعیت‌های غیرمرتبط / پشتیبانی</p>
+              </div>
+              <div id="jobs-other" class="mt-3 space-y-3 text-[0.72rem]"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Login Page -->
+      <section id="page-admin-login" class="page">
+        <div class="mx-auto max-w-md glass-soft rounded-3xl border border-sky-500/40 p-6">
+          <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+            <span class="h-7 w-7 rounded-2xl bg-sky-500/20 text-center text-base leading-7 text-sky-300">⚿</span>
+            <span data-i18n="adminLoginTitle">ورود مدیر</span>
+          </h2>
+          <p class="mt-1 text-[0.75rem] text-slate-300" data-i18n="adminLoginSubtitle">
+            برای دسترسی به مدیریت کلینیک‌ها، قیمت‌ها، پرسش‌ها و سفارش‌ها وارد شوید. اطلاعات در این نسخه به‌صورت امن در مرورگر ذخیره می‌شود.
+          </p>
+
+          <form id="adminLoginForm" class="mt-4 space-y-3 text-[0.75rem]">
+            <label class="space-y-1">
+              <span class="text-slate-200" data-i18n="adminLoginUser">نام کاربری</span>
+              <input required name="username" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-200" data-i18n="adminLoginPass">رمز عبور</span>
+              <input required name="password" type="password" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/80 px-3 py-2 text-[0.75rem] text-slate-100 focus:border-sky-400 focus:outline-none focus:ring-1 focus:ring-sky-400" />
+            </label>
+            <button type="submit" class="btn-primary pill w-full bg-sky-500 px-5 py-2.5 text-[0.78rem] font-semibold text-slate-950 shadow-lg shadow-sky-900/80 transition hover:bg-sky-400" data-i18n="adminLoginSubmit">
+              ورود به داشبورد
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Admin Dashboard Page -->
+      <section id="page-admin" class="page">
+        <div class="glass-soft rounded-3xl border border-sky-500/40 p-5 text-[0.75rem]">
+          <div class="flex flex-col gap-3 border-b border-slate-700/60 pb-4 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-semibold text-sky-200">
+                <span class="h-7 w-7 rounded-2xl bg-sky-500/20 text-center text-base leading-7 text-sky-300">⌂</span>
+                <span data-i18n="adminDashTitle">داشبورد مدیریتی DentLin</span>
+              </h2>
+              <p class="mt-1 text-[0.72rem] text-slate-300" data-i18n="adminDashSubtitle">
+                مدیریت یکپارچه کلینیک‌ها، خدمات، پرسش‌های بیماران، سفارش‌های تبلیغات و موقعیت‌های شغلی – تماماً روی یک پنل.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="adminCurrentUser" class="pill bg-slate-900/80 px-3 py-1 text-[0.68rem] text-slate-200">—</span>
+              <button id="btnLogout" class="pill border border-rose-500/70 bg-rose-500/10 px-3 py-1.5 text-[0.68rem] font-medium text-rose-100 transition hover:bg-rose-500/20" data-i18n="adminLogout">
+                خروج
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-4 grid gap-4 lg:grid-cols-[0.9fr_2fr]">
+            <!-- Admin Nav -->
+            <aside class="space-y-3">
+              <nav class="space-y-1">
+                <button class="admin-tab-btn pill w-full border border-sky-500/40 bg-sky-500/15 px-3 py-2 text-left text-[0.75rem] font-medium text-sky-100" data-admin-tab="analytics" data-i18n="adminTabAnalytics">آنالیتیکس و وضعیت</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="clinics" data-i18n="adminTabClinics">مدیریت کلینیک‌ها و لابراتوارها</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="services" data-i18n="adminTabServices">مدیریت خدمات و قیمت‌ها</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="questions" data-i18n="adminTabQuestions">پرسش‌های بیماران</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="ads" data-i18n="adminTabAds">سفارش‌های تبلیغات</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="jobs" data-i18n="adminTabJobs">آگهی‌های استخدام</button>
+                <button class="admin-tab-btn pill w-full border border-slate-600/60 bg-slate-900/80 px-3 py-2 text-left text-[0.75rem] text-slate-100" data-admin-tab="admins" data-i18n="adminTabAdmins">مدیریت ادمین‌ها</button>
+              </nav>
+              <div class="rounded-2xl border border-slate-700/70 bg-slate-950/80 p-3 text-[0.7rem] text-slate-300">
+                <p class="font-semibold text-sky-200" data-i18n="adminSecurityTitle">امنیت نسخه دمو</p>
+                <p class="mt-1" data-i18n="adminSecurityBody">
+                  تمام اطلاعات در حافظه مرورگر این دستگاه ذخیره می‌شود و به سرور خارجی ارسال نمی‌شود. برای محیط واقعی، اتصال به API و دیتابیس ضروری است.
+                </p>
+              </div>
+            </aside>
+
+            <!-- Admin Content Tabs -->
+            <section class="space-y-4">
+              <!-- Analytics Tab -->
+              <div id="admin-tab-analytics" class="admin-tab active space-y-4">
+                <div class="grid gap-3 md:grid-cols-3">
+                  <div class="rounded-2xl border border-sky-500/40 bg-slate-950/80 p-3">
+                    <p class="text-[0.7rem] text-slate-400" data-i18n="analyticsVisitsLabel">بازدید کل پلتفرم</p>
+                    <p id="statTotalVisits" class="mt-1 text-xl font-semibold text-sky-300">0</p>
+                    <p class="mt-1 text-[0.65rem] text-slate-400" data-i18n="analyticsVisitsHint">هر بار بارگذاری صفحه شمرده می‌شود.</p>
+                  </div>
+                  <div class="rounded-2xl border border-emerald-500/40 bg-slate-950/80 p-3">
+                    <p class="text-[0.7rem] text-slate-400" data-i18n="analyticsNearestLabel">جست‌وجوی نزدیک‌ترین کلینیک</p>
+                    <p id="statNearestSearches" class="mt-1 text-xl font-semibold text-emerald-300">0</p>
+                    <p class="mt-1 text-[0.65rem] text-slate-400" data-i18n="analyticsNearestHint">هر بار استفاده از دکمه «استفاده از موقعیت من».</p>
+                  </div>
+                  <div class="rounded-2xl border border-fuchsia-500/40 bg-slate-950/80 p-3">
+                    <p class="text-[0.7rem] text-slate-400" data-i18n="analyticsQuestionsLabel">تعداد پرسش‌ها</p>
+                    <p id="statQuestions" class="mt-1 text-xl font-semibold text-fuchsia-300">0</p>
+                    <p class="mt-1 text-[0.65rem] text-slate-400" data-i18n="analyticsQuestionsHint">تمام دسته‌بندی‌ها.</p>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-700/70 bg-slate-950/90 p-4">
+                  <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                    <p class="font-semibold" data-i18n="analyticsTopServicesTitle">خدمات پرجست‌وجو</p>
+                  </div>
+                  <div id="topServicesList" class="mt-3 space-y-1 text-[0.7rem]"></div>
+                </div>
+              </div>
+
+              <!-- Clinics Tab -->
+              <div id="admin-tab-clinics" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminClinicsTitle">کلینیک‌ها و لابراتوارهای ثبت‌شده</p>
+                  <button id="btnAddClinic" class="pill border border-sky-500/60 bg-sky-500/15 px-3 py-1.5 text-[0.7rem] text-sky-100 transition hover:bg-sky-500/25" data-i18n="adminClinicsAdd">
+                    افزودن مرکز جدید
+                  </button>
+                </div>
+                <div id="adminClinicsList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+
+              <!-- Services Tab -->
+              <div id="admin-tab-services" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminServicesTitle">خدمات دندانپزشکی و قیمت‌ها</p>
+                  <button id="btnAddService" class="pill border border-sky-500/60 bg-sky-500/15 px-3 py-1.5 text-[0.7rem] text-sky-100 transition hover:bg-sky-500/25" data-i18n="adminServicesAdd">
+                    افزودن خدمت جدید
+                  </button>
+                </div>
+                <div id="adminServicesList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+
+              <!-- Questions Tab -->
+              <div id="admin-tab-questions" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminQuestionsTitle">پرسش‌های ثبت‌شده توسط بیماران</p>
+                </div>
+                <div id="adminQuestionsList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+
+              <!-- Ads Tab -->
+              <div id="admin-tab-ads" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminAdsTitle">سفارش‌های خدمات تبلیغاتی</p>
+                </div>
+                <div id="adminAdsList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+
+              <!-- Jobs Tab -->
+              <div id="admin-tab-jobs" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminJobsTitle">آگهی‌های استخدام</p>
+                  <button id="btnAddJob" class="pill border border-emerald-500/60 bg-emerald-500/15 px-3 py-1.5 text-[0.7rem] text-emerald-100 transition hover:bg-emerald-500/25" data-i18n="adminJobsAdd">
+                    افزودن آگهی جدید
+                  </button>
+                </div>
+                <div id="adminJobsList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+
+              <!-- Admins Tab -->
+              <div id="admin-tab-admins" class="admin-tab hidden space-y-3">
+                <div class="flex items-center justify-between text-[0.75rem] text-slate-200">
+                  <p class="font-semibold" data-i18n="adminAdminsTitle">مدیریت ادمین‌ها</p>
+                  <button id="btnAddAdmin" class="pill border border-slate-500/60 bg-slate-900/80 px-3 py-1.5 text-[0.7rem] text-slate-100 transition hover:bg-slate-800/80" data-i18n="adminAdminsAdd">
+                    افزودن ادمین جدید
+                  </button>
+                </div>
+                <div id="adminAdminsList" class="space-y-3 text-[0.7rem]"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-700/70 bg-slate-950/80 py-4 text-[0.7rem] text-slate-400">
+      <div class="mx-auto flex max-w-6xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <div>
+          <p class="font-semibold text-slate-200" data-i18n="footerBrand">DentLin Connect – شبکه لوکس دندانپزشکی</p>
+          <p class="mt-0.5 max-w-xl" data-i18n="footerAddress">تهران · همکاری با کلینیک‌ها و لابراتوارهای منتخب · تماس: 0912-000-0000</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="tel:09120000000" class="pill border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-[0.7rem] text-sky-100 transition hover:bg-sky-500/20" data-i18n="footerCall">تماس مستقیم</a>
+          <a href="#" class="text-[0.7rem] text-slate-400 hover:text-sky-300" data-i18n="footerRules">قوانین و حریم خصوصی</a>
+          <div class="flex gap-2 text-[0.8rem]">
+            <a href="https://instagram.com" target="_blank" class="pill border border-slate-700/80 px-2 py-1 text-slate-300 hover:border-sky-500/70 hover:text-sky-300">IG</a>
+            <a href="https://wa.me/" target="_blank" class="pill border border-slate-700/80 px-2 py-1 text-slate-300 hover:border-emerald-500/70 hover:text-emerald-300">WA</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Application Script -->
+  <script>
+    // =====================
+    // Utility Helpers
+    // =====================
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    function createToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `glass-soft rounded-2xl border px-3 py-2 text-xs shadow-lg fade-in-up ${
+        type === 'success' ? 'border-emerald-400/60 bg-emerald-500/10 text-emerald-50' :
+        type === 'error' ? 'border-rose-400/70 bg-rose-500/10 text-rose-50' :
+        'border-sky-400/60 bg-sky-500/10 text-sky-50'
+      }`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    function generateId(prefix) {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function haversineDistance(lat1, lon1, lat2, lon2) {
+      const toRad = (d) => (d * Math.PI) / 180;
+      const R = 6371; // km
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // =====================
+    // State & Persistence
+    // =====================
+    const STORAGE_KEY = 'dentlin_state_v1';
+
+    const defaultState = () => ({
+      clinics: [
+        {
+          id: generateId('clinic'),
+          name: 'کلینیک تخصصی دندانپزشکی آریا',
+          type: 'clinic',
+          address: 'تهران، بلوار میرداماد، پلاک ۱۲۳',
+          lat: 35.757,
+          lng: 51.419,
+          phone: '021-2222-3333',
+          services: {}, // serviceId => price
+        },
+        {
+          id: generateId('clinic'),
+          name: 'لابراتوار پروتز دندانی تابان',
+          type: 'lab',
+          address: 'تهران، خیابان ولیعصر، بالاتر از پارک ساعی',
+          lat: 35.733,
+          lng: 51.409,
+          phone: '021-8888-5555',
+          services: {},
+        },
+      ],
+      services: [
+        { id: generateId('srv'), name: 'کشیدن دندان ساده', category: 'عمومی', basePrice: 800000, unit: 'تومان' },
+        { id: generateId('srv'), name: 'پر کردن دندان کامپوزیت', category: 'ترمیمی', basePrice: 1500000, unit: 'تومان' },
+        { id: generateId('srv'), name: 'دنچر کامل فک بالا', category: 'پروتز متحرک', basePrice: 6500000, unit: 'تومان' },
+        { id: generateId('srv'), name: 'ساخت پارسیل فلزی', category: 'پروتز متحرک', basePrice: 7200000, unit: 'تومان' },
+      ],
+      adPrices: {
+        graphic: 2500000,
+        content: 3800000,
+        video: 5500000,
+        currency: 'تومان',
+      },
+      questions: [],
+      adOrders: [],
+      jobs: [
+        {
+          id: generateId('job'),
+          title: 'منشی کلینیک دندانپزشکی',
+          description: 'کلینیک خصوصی · شیفت عصر · مسلط به نرم‌افزار دندانپزشکی و پاسخ‌گویی تلفنی',
+          category: 'dentistry',
+        },
+        {
+          id: generateId('job'),
+          title: 'دندانساز / تکنسین لابراتوار',
+          description: 'لابراتوار پروتز دندانی · آشنا به دنچر کامل و پارسیل فلزی',
+          category: 'dentistry',
+        },
+        {
+          id: generateId('job'),
+          title: 'نیروی خدمات (کلینیک)',
+          description: 'شیفت گردشی · آشنا به اصول بهداشت محیط درمانی',
+          category: 'other',
+        },
+      ],
+      applications: [],
+      admins: [
+        {
+          id: generateId('admin'),
+          username: 'admin',
+          password: 'admin123', // For demo only
+          role: 'super',
+        },
+      ],
+      analytics: {
+        visits: 0,
+        nearestSearches: 0,
+        serviceHits: {}, // serviceId => count
+      },
+      session: {
+        currentAdminId: null,
+      },
+    });
+
+    let state = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = JSON.parse(raw);
+        } else {
+          state = defaultState();
+          persistState();
+        }
+      } catch (e) {
+        console.error('Failed to load state', e);
+        state = defaultState();
+      }
+      // Increment visits
+      state.analytics.visits = (state.analytics.visits || 0) + 1;
+      persistState();
+    }
+
+    function persistState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // =====================
+    // Routing & Navigation
+    // =====================
+    const pages = ['home', 'ask', 'clinics', 'advertising', 'recruitment', 'admin-login', 'admin'];
+
+    function showPage(page) {
+      pages.forEach((p) => {
+        const el = document.getElementById(`page-${p}`);
+        if (!el) return;
+        if (p === page) {
+          el.classList.add('page-active');
+        } else {
+          el.classList.remove('page-active');
+        }
+      });
+      if (page === 'clinics') {
+        setTimeout(() => initMapIfNeeded(), 50);
+      }
+    }
+
+    function navigate(page) {
+      if (page === 'admin') {
+        if (!state.session.currentAdminId) {
+          showPage('admin-login');
+          return;
+        }
+      }
+      if (page === 'admin-login' && state.session.currentAdminId) {
+        page = 'admin';
+      }
+      showPage(page);
+      window.location.hash = `#${page}`;
+    }
+
+    // =====================
+    // Theme Handling
+    // =====================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      const knob = document.getElementById('themeKnob');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        knob.style.transform = 'translateX(150%)';
+      } else {
+        html.classList.remove('dark');
+        knob.style.transform = 'translateX(0)';
+      }
+      localStorage.setItem('dentlin_theme', theme);
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem('dentlin_theme') || 'dark';
+      applyTheme(saved);
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        const current = localStorage.getItem('dentlin_theme') || 'dark';
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+      });
+    }
+
+    // =====================
+    // Language / i18n
+    // =====================
+    const translations = {
+      fa: {
+        brandName: 'DentLin Connect',
+        brandTag: 'شبکه لوکس دندانپزشکی · دنچر · استودیو محتوا',
+        navHome: 'خانه',
+        navAsk: 'پرسش دندانپزشکی',
+        navClinics: 'کلینیک‌ها و قیمت‌ها',
+        navAds: 'تبلیغات و محتوا',
+        navJobs: 'استخدام',
+        navAdmin: 'پنل مدیر',
+        homeBadge: 'سیستم هوشمند ارجاع بیماران دندانپزشکی',
+        homeTitle: 'پلتفرم لوکس دندان‌پزشکی برای دندان‌های کامل و لبخند مطمئن',
+        homeSubtitle: 'DentLin Connect شبکه‌ای متصل از کلینیک‌های دندانپزشکی، لابراتوارهای پروتز، خدمات تولید محتوا و سیستم استخدام است که به‌صورت هوشمند بیماران را به بهترین مراکز معرفی می‌کند و از هر بیمار جدید کمیسیون شفاف دریافت می‌کند.',
+        ctaFindClinic: 'یافتن نزدیک‌ترین کلینیک',
+        ctaAskQuestion: 'ثبت پرسش دندانپزشکی',
+        ctaFreeConsult: 'رزرو مشاوره رایگان تلفنی',
+        homeCard1Title: 'پروتزهای متحرک و دندان مصنوعی',
+        homeCard1Body: 'طراحی، ساخت و تنظیم دنچرهای لوکس با استانداردهای لابراتواری روز و پیگیری کامل بیمار.',
+        homeCard2Title: 'شبکه ارجاع به کلینیک‌ها',
+        homeCard2Body: 'بیمار پرسش خود را ثبت می‌کند، ما نزدیک‌ترین کلینیک همکار را پیشنهاد می‌دهیم و شما کمیسیون شفاف دریافت می‌کنید.',
+        homeCard3Title: 'استودیو محتوای دندانپزشکی',
+        homeCard3Body: 'طراحی گرافیک، تولید محتوا و ویدئوهای حرفه‌ای برای کلینیک‌ها و لابراتوارهای دندانپزشکی.',
+        homePoint1: 'فرم‌ها و پنل مدیریت کاملاً فعال و بدون اطلاعات نمایشی',
+        homePoint2: 'زیرساخت فرانت‌اند با ذخیره‌سازی محلی برای دموی زنده',
+        homeServicesTitle: 'چه خدماتی ارائه می‌دهیم؟',
+        homeServices1: 'طراحی و ساخت پروتزهای متحرک، پارسیل و دنچر کامل با پیگیری پس از تحویل.',
+        homeServices2: 'ارجاع هوشمند بیماران به نزدیک‌ترین کلینیک همکار با قابلیت محاسبه مسیر روی نقشه.',
+        homeServices3: 'استودیوی تبلیغات دندانپزشکی: برندینگ، طراحی هویت بصری و ویدئو مارکتینگ.',
+        homeServices4: 'سیستم استخدام برای نیروهای مرتبط و غیرمرتبط با دندانپزشکی با مدیریت کامل آگهی‌ها.',
+        homeSystemTitle: 'سیستم کمیسیون شفاف',
+        homeSystemBody: 'هر بیمار جدیدی که از طریق پلتفرم به کلینیک‌های همکار معرفی می‌شود، کمیسیون توافق‌شده به حساب شما ثبت می‌گردد. تمام این فرآیند در پنل مدیر قابل پیگیری است.',
+        homeSystemCta: 'ورود به داشبورد مدیریتی',
+        heroWidgetTitle: 'داشبورد شبکه دندانپزشکی',
+        heroWidgetSubtitle: 'نمای لحظه‌ای از وضعیت سیستم',
+        heroWidgetStatus: 'Active · Encrypted',
+        heroStat1Label: 'کلینیک‌های متصل',
+        heroStat2Label: 'پرسش‌های ثبت‌شده',
+        heroStat3Label: 'درخواست‌های تبلیغات',
+        heroStat2Delta: 'پاسخ توسط ادمین، نه کلینیک',
+        heroStat3Delta: 'خدمات حرفه‌ای مدیکال',
+        heroChartTitle: 'نمودار رشد شبکه',
+        askTitle: 'پرسش دندانپزشکی خود را ثبت کنید',
+        askSubtitle: 'تیم ادمین پس از بررسی، با شما تماس خواهد گرفت. شماره تماس شما فقط برای هماهنگی استفاده می‌شود و در اختیار کلینیک‌ها قرار نمی‌گیرد.',
+        askFullName: 'نام و نام خانوادگی',
+        askPhone: 'شماره تماس',
+        askCategory: 'موضوع / دسته‌بندی',
+        askCatPain: 'درد دندان / عصب‌کشی',
+        askCatDenture: 'دندان مصنوعی / دنچر',
+        askCatProsthetic: 'پروتز متحرک / پارسیل',
+        askCatInjury: 'آسیب و شکستگی دندان',
+        askCatImplant: 'ایمپلنت و جراحی',
+        askCatOther: 'سایر موارد',
+        askQuestionLabel: 'شرح کامل مشکل',
+        askQuestionPlaceholder: 'سن، مدت شروع مشکل، ناحیه درد و درمان‌های قبلی را بنویسید...',
+        askPhotoLabel: 'آپلود عکس (اختیاری)',
+        askPhotoHint: 'حداکثر حجم پیشنهادی ۲ مگابایت. عکس واضح از ناحیه درگیر ارسال کنید.',
+        askSubmit: 'ارسال پرسش برای ادمین',
+        askInfoTitle: 'چگونه کار می‌کند؟',
+        askInfo1: 'پرسش و اطلاعات تماس خود را در فرم کنار ثبت می‌کنید.',
+        askInfo2: 'در کمتر از ۲۴ ساعت، ادمین با شما تماس می‌گیرد و مشکل را دقیق‌تر بررسی می‌کند.',
+        askInfo3: 'در صورت نیاز، نزدیک‌ترین کلینیک یا لابراتوار همکار به شما معرفی می‌شود.',
+        askPrivacyTitle: 'حفظ حریم خصوصی',
+        askPrivacyBody: 'اطلاعات شما نزد پلتفرم محفوظ است و بدون هماهنگی در اختیار هیچ کلینیکی قرار داده نمی‌شود. تماس اولیه فقط توسط تیم ادمین انجام می‌شود.',
+        clinicsTitle: 'یافتن نزدیک‌ترین کلینیک یا لابراتوار',
+        clinicsSubtitle: 'سرویس مورد نظر خود را انتخاب کنید تا نزدیک‌ترین مرکز همکار روی نقشه و با قیمت شفاف نمایش داده شود.',
+        clinicsServiceLabel: 'انتخاب خدمت دندانپزشکی',
+        clinicsUseLocation: 'استفاده از موقعیت من',
+        clinicsReset: 'ریست',
+        pricesTitle: 'لیست قیمت خدمات انتخاب‌شده',
+        pricesManageCta: 'مدیریت قیمت‌ها (ادمین)',
+        clinicsHowTitle: 'چگونه کلینیک‌ها را اضافه می‌کنیم؟',
+        clinicsHowBody: 'از طریق پنل ادمین می‌توانید کلینیک‌های جدید، لابراتوارها و خدمات آن‌ها را به‌همراه موقعیت دقیق روی نقشه ثبت کنید. موقعیت روی نقشه با مختصات جغرافیایی یا دکمه «استفاده از موقعیت من» قابل تنظیم است.',
+        adsTitle: 'استودیو تبلیغات و محتوای دندانپزشکی',
+        adsSubtitle: 'از طراحی هویت بصری تا تولید ویدئوهای حرفه‌ای، همه‌چیز برای برندینگ کلینیک و لابراتوار شما در یک پنل شفاف و قابل مدیریت توسط ادمین.',
+        adsAdminCta: 'مدیریت تعرفه‌ها و سفارش‌ها',
+        adsGraphicTitle: 'طراحی گرافیک',
+        adsGraphicBody: 'طراحی لوگو، کارت ویزیت، ست اداری، استوری و پست اینستاگرام اختصاصی برای حوزه دندانپزشکی.',
+        adsContentTitle: 'تولید محتوا',
+        adsContentBody: 'تولید تقویم محتوایی، کپشن‌نویسی تخصصی، تدوین استراتژی انتشار و آنالیز رشد شبکه‌های اجتماعی.',
+        adsVideoTitle: 'ویدئوگرافی و عکاسی',
+        adsVideoBody: 'عکاسی تخصصی از کلینیک و تیم، ویدئوهای قبل/بعد درمان و تیزرهای تبلیغاتی کوتاه برای شبکه‌های اجتماعی.',
+        adsFrom: 'شروع از',
+        adsFormTitle: 'ثبت سفارش خدمات تبلیغاتی',
+        adsFormName: 'نام و نام کلینیک / لابراتوار',
+        adsFormPhone: 'شماره تماس',
+        adsFormService: 'نوع خدمت',
+        adsFormDetails: 'توضیح مختصر پروژه',
+        adsFormSubmit: 'ارسال درخواست و دریافت تماس مشاوره',
+        adsFormNotesTitle: 'نکات همکاری',
+        adsFormNote1: 'تمام قیمت‌ها از طریق پنل ادمین در لحظه قابل ویرایش هستند.',
+        adsFormNote2: 'پس از ثبت سفارش، در بازه حداکثر ۲۴ ساعته برای هماهنگی تماس گرفته می‌شود.',
+        adsFormNote3: 'در صورت نیاز به قرارداد رسمی، نسخه PDF برای شما ارسال خواهد شد.',
+        jobsTitle: 'فرصت‌های شغلی در شبکه دندانپزشکی',
+        jobsSubtitle: 'سیستم استخدام برای موقعیت‌های مرتبط (دندانپزشکی) و غیرمرتبط (اداری، خدماتی و فنی) با مدیریت کامل آگهی‌ها توسط ادمین.',
+        jobsAdminCta: 'مدیریت آگهی‌های استخدام',
+        jobsDentistryTitle: 'موقعیت‌های مرتبط با دندانپزشکی',
+        jobsOtherTitle: 'موقعیت‌های غیرمرتبط / پشتیبانی',
+        adminLoginTitle: 'ورود مدیر',
+        adminLoginSubtitle: 'برای دسترسی به مدیریت کلینیک‌ها، قیمت‌ها، پرسش‌ها و سفارش‌ها وارد شوید. اطلاعات در این نسخه به‌صورت امن در مرورگر ذخیره می‌شود.',
+        adminLoginUser: 'نام کاربری',
+        adminLoginPass: 'رمز عبور',
+        adminLoginSubmit: 'ورود به داشبورد',
+        adminDashTitle: 'داشبورد مدیریتی DentLin',
+        adminDashSubtitle: 'مدیریت یکپارچه کلینیک‌ها، خدمات، پرسش‌های بیماران، سفارش‌های تبلیغات و موقعیت‌های شغلی – تماماً روی یک پنل.',
+        adminLogout: 'خروج',
+        adminTabAnalytics: 'آنالیتیکس و وضعیت',
+        adminTabClinics: 'مدیریت کلینیک‌ها و لابراتوارها',
+        adminTabServices: 'مدیریت خدمات و قیمت‌ها',
+        adminTabQuestions: 'پرسش‌های بیماران',
+        adminTabAds: 'سفارش‌های تبلیغات',
+        adminTabJobs: 'آگهی‌های استخدام',
+        adminTabAdmins: 'مدیریت ادمین‌ها',
+        adminSecurityTitle: 'امنیت نسخه دمو',
+        adminSecurityBody: 'تمام اطلاعات در حافظه مرورگر این دستگاه ذخیره می‌شود و به سرور خارجی ارسال نمی‌شود. برای محیط واقعی، اتصال به API و دیتابیس ضروری است.',
+        analyticsVisitsLabel: 'بازدید کل پلتفرم',
+        analyticsVisitsHint: 'هر بار بارگذاری صفحه شمرده می‌شود.',
+        analyticsNearestLabel: 'جست‌وجوی نزدیک‌ترین کلینیک',
+        analyticsNearestHint: 'هر بار استفاده از دکمه «استفاده از موقعیت من».',
+        analyticsQuestionsLabel: 'تعداد پرسش‌ها',
+        analyticsQuestionsHint: 'تمام دسته‌بندی‌ها.',
+        analyticsTopServicesTitle: 'خدمات پرجست‌وجو',
+        adminClinicsTitle: 'کلینیک‌ها و لابراتوارهای ثبت‌شده',
+        adminClinicsAdd: 'افزودن مرکز جدید',
+        adminServicesTitle: 'خدمات دندانپزشکی و قیمت‌ها',
+        adminServicesAdd: 'افزودن خدمت جدید',
+        adminQuestionsTitle: 'پرسش‌های ثبت‌شده توسط بیماران',
+        adminAdsTitle: 'سفارش‌های خدمات تبلیغاتی',
+        adminJobsTitle: 'آگهی‌های استخدام',
+        adminJobsAdd: 'افزودن آگهی جدید',
+        adminAdminsTitle: 'مدیریت ادمین‌ها',
+        adminAdminsAdd: 'افزودن ادمین جدید',
+        footerBrand: 'DentLin Connect – شبکه لوکس دندانپزشکی',
+        footerAddress: 'تهران · همکاری با کلینیک‌ها و لابراتوارهای منتخب · تماس: 0912-000-0000',
+        footerCall: 'تماس مستقیم',
+        footerRules: 'قوانین و حریم خصوصی',
+      },
+      en: {
+        brandName: 'DentLin Connect',
+        brandTag: 'Premium dental network · Dentures · Media studio',
+        navHome: 'Home',
+        navAsk: 'Ask a Question',
+        navClinics: 'Clinics & Prices',
+        navAds: 'Advertising Studio',
+        navJobs: 'Recruitment',
+        navAdmin: 'Admin Panel',
+        homeBadge: 'Smart dental patient referral system',
+        homeTitle: 'Luxury dental platform for perfect dentures and confident smiles',
+        homeSubtitle: 'DentLin Connect links dental clinics, denture labs, creative studio and recruitment into one smart network that routes patients to the best partners and tracks commission for every new patient.',
+        ctaFindClinic: 'Find nearby clinic',
+        ctaAskQuestion: 'Ask a dental question',
+        ctaFreeConsult: 'Book free phone consultation',
+        homeCard1Title: 'Removable prosthetics & dentures',
+        homeCard1Body: 'Design and fabrication of premium dentures with full post‑delivery follow up.',
+        homeCard2Title: 'Referral network to clinics',
+        homeCard2Body: 'Patients submit questions, we suggest partner clinics and track transparent commission.',
+        homeCard3Title: 'Dental content studio',
+        homeCard3Body: 'Graphic design, content and video production for clinics and labs.',
+        homePoint1: 'All forms and admin tools are fully functional, no placeholders.',
+        homePoint2: 'Frontend demo uses secure local browser storage.',
+        homeServicesTitle: 'What we provide',
+        homeServices1: 'Design and fabrication of removable dentures, partials and full dentures.',
+        homeServices2: 'Smart patient routing to the nearest partner clinic with map directions.',
+        homeServices3: 'Dental marketing studio: branding, visual identity and video marketing.',
+        homeServices4: 'Recruitment system for clinical and non‑clinical jobs with full control.',
+        homeSystemTitle: 'Transparent commission engine',
+        homeSystemBody: 'Every new patient referred through the platform is recorded with agreed commission, fully trackable inside the admin dashboard.',
+        homeSystemCta: 'Open admin dashboard',
+        heroWidgetTitle: 'Dental network console',
+        heroWidgetSubtitle: 'Live snapshot of your ecosystem',
+        heroWidgetStatus: 'Active · Encrypted',
+        heroStat1Label: 'Connected clinics',
+        heroStat2Label: 'Patient questions',
+        heroStat3Label: 'Ad service requests',
+        heroStat2Delta: 'Admins call patients – not clinics.',
+        heroStat3Delta: 'Premium medical‑grade content.',
+        heroChartTitle: 'Network growth curve',
+        askTitle: 'Submit your dental question',
+        askSubtitle: 'Our admin team will call you after reviewing your case. Your phone is used only for coordination and is not shared with clinics.',
+        askFullName: 'Full name',
+        askPhone: 'Phone number',
+        askCategory: 'Category',
+        askCatPain: 'Tooth pain / root canal',
+        askCatDenture: 'Dentures',
+        askCatProsthetic: 'Removable prosthetic / partial',
+        askCatInjury: 'Injury / trauma',
+        askCatImplant: 'Implant & surgery',
+        askCatOther: 'Other',
+        askQuestionLabel: 'Describe your problem',
+        askQuestionPlaceholder: 'Include age, when it started, which area hurts and any previous treatment...',
+        askPhotoLabel: 'Upload photo (optional)',
+        askPhotoHint: 'Max recommended size 2 MB. Clear photo of the affected area.',
+        askSubmit: 'Send question to admin',
+        askInfoTitle: 'How it works',
+        askInfo1: 'You submit your question and contact details in the form.',
+        askInfo2: 'Within 24 hours an admin calls you to clarify your situation.',
+        askInfo3: 'If needed, we route you to the best nearby partner clinic or lab.',
+        askPrivacyTitle: 'Privacy',
+        askPrivacyBody: 'Your data stays within the platform and is never shared with clinics without your consent. Initial contact is done only by the admin team.',
+        clinicsTitle: 'Find nearest clinic or denture lab',
+        clinicsSubtitle: 'Choose your service and we will locate the nearest partner center on the map with transparent pricing.',
+        clinicsServiceLabel: 'Select dental service',
+        clinicsUseLocation: 'Use my location',
+        clinicsReset: 'Reset',
+        pricesTitle: 'Price list for selected service',
+        pricesManageCta: 'Manage prices (admin)',
+        clinicsHowTitle: 'How clinics are added',
+        clinicsHowBody: 'Through the admin panel you can register new clinics and labs with coordinates on the map and assign services with specific prices.',
+        adsTitle: 'Dental advertising & content studio',
+        adsSubtitle: 'From visual identity to high‑end video, everything your clinic or lab needs to stand out, fully manageable from the admin panel.',
+        adsAdminCta: 'Manage packages & orders',
+        adsGraphicTitle: 'Graphic design',
+        adsGraphicBody: 'Logo, stationery, social media post & story design dedicated to dental brands.',
+        adsContentTitle: 'Content creation',
+        adsContentBody: 'Content calendars, copywriting, publishing strategy and performance analytics.',
+        adsVideoTitle: 'Videography & photography',
+        adsVideoBody: 'Clinic photography, before/after cases and short ads for social platforms.',
+        adsFrom: 'From',
+        adsFormTitle: 'Request advertising services',
+        adsFormName: 'Clinic / lab name',
+        adsFormPhone: 'Phone number',
+        adsFormService: 'Service type',
+        adsFormDetails: 'Project details',
+        adsFormSubmit: 'Submit request & get a call',
+        adsFormNotesTitle: 'Notes',
+        adsFormNote1: 'All prices can be edited live from the admin panel.',
+        adsFormNote2: 'We will contact you within 24 hours after submission.',
+        adsFormNote3: 'If needed, a formal contract PDF can be issued.',
+        jobsTitle: 'Recruitment inside the dental network',
+        jobsSubtitle: 'One hiring system for dental‑related and non‑related positions, fully managed from the admin dashboard.',
+        jobsAdminCta: 'Manage job posts',
+        jobsDentistryTitle: 'Dental‑related roles',
+        jobsOtherTitle: 'Supporting / non‑dental roles',
+        adminLoginTitle: 'Admin login',
+        adminLoginSubtitle: 'Log in to manage clinics, prices, questions, advertising orders and job postings. In this demo all data is stored securely in your browser only.',
+        adminLoginUser: 'Username',
+        adminLoginPass: 'Password',
+        adminLoginSubmit: 'Enter dashboard',
+        adminDashTitle: 'DentLin admin console',
+        adminDashSubtitle: 'Unified control of clinics, services, patient questions, ad orders and jobs in one place.',
+        adminLogout: 'Log out',
+        adminTabAnalytics: 'Analytics & status',
+        adminTabClinics: 'Clinics & labs',
+        adminTabServices: 'Services & prices',
+        adminTabQuestions: 'Patient questions',
+        adminTabAds: 'Advertising orders',
+        adminTabJobs: 'Job posts',
+        adminTabAdmins: 'Admins',
+        adminSecurityTitle: 'Demo security',
+        adminSecurityBody: 'All information is stored only in this browser and never sent to an external server. For production you must connect to backend APIs and a database.',
+        analyticsVisitsLabel: 'Total platform visits',
+        analyticsVisitsHint: 'Every page load is counted as one visit.',
+        analyticsNearestLabel: 'Nearest‑clinic searches',
+        analyticsNearestHint: 'Every time "Use my location" is pressed.',
+        analyticsQuestionsLabel: 'Questions submitted',
+        analyticsQuestionsHint: 'All categories combined.',
+        analyticsTopServicesTitle: 'Top searched services',
+        adminClinicsTitle: 'Registered clinics & labs',
+        adminClinicsAdd: 'Add new center',
+        adminServicesTitle: 'Dental services & prices',
+        adminServicesAdd: 'Add new service',
+        adminQuestionsTitle: 'Patient questions',
+        adminAdsTitle: 'Advertising orders',
+        adminJobsTitle: 'Job posts',
+        adminJobsAdd: 'Add job post',
+        adminAdminsTitle: 'Manage admins',
+        adminAdminsAdd: 'Add admin',
+        footerBrand: 'DentLin Connect – premium dental network',
+        footerAddress: 'Tehran · Selected clinics and labs · Phone: +98 912 000 0000',
+        footerCall: 'Call now',
+        footerRules: 'Terms & privacy',
+      },
+      ar: {
+        brandName: 'DentLin Connect',
+        brandTag: 'شبكة أسنان فاخرة · أطقم أسنان · ستوديو محتوى',
+        navHome: 'الرئيسية',
+        navAsk: 'اسأل طبيب أسنان',
+        navClinics: 'العيادات والأسعار',
+        navAds: 'خدمات التسويق',
+        navJobs: 'الوظائف',
+        navAdmin: 'لوحة التحكم',
+        homeBadge: 'نظام إحالة ذكي لمرضى الأسنان',
+        homeTitle: 'منصة فاخرة لطب الأسنان لابتسامة واثقة وأطقم مثالية',
+        homeSubtitle: 'DentLin Connect تربط بين عيادات الأسنان، مختبرات الأطقم، ستوديو المحتوى ونظام التوظيف في شبكة واحدة ذكية لتحويل المرضى ومتابعة العمولات.',
+        ctaFindClinic: 'ابحث عن أقرب عيادة',
+        ctaAskQuestion: 'اسأل عن ألم أو علاج',
+        ctaFreeConsult: 'حجز استشارة هاتفية مجانية',
+        homeCard1Title: 'أطقم أسنان متحركة وفاخرة',
+        homeCard1Body: 'تصميم وصناعة أطقم متحركة كاملة مع متابعة ما بعد التسليم.',
+        homeCard2Title: 'شبكة إحالة للعيادات',
+        homeCard2Body: 'المريض يسجل سؤاله، ونحن نرشح أقرب عيادة شريكة مع عمولة واضحة.',
+        homeCard3Title: 'ستوديو محتوى لطب الأسنان',
+        homeCard3Body: 'تصميم، محتوى وفيديو احترافي للعيادات والمختبرات.',
+        homePoint1: 'جميع النماذج ولوحة التحكم تعمل بالكامل بدون بيانات وهمية.',
+        homePoint2: 'البيانات تحفظ في المتصفح لعرض تجريبي آمن.',
+        homeServicesTitle: 'ماذا نقدم؟',
+        homeServices1: 'تصميم وصناعة الأطقم المتحركة والجزئية والكاملة.',
+        homeServices2: 'توجيه ذكي للمرضى لأقرب عيادة شريكة مع خريطة.',
+        homeServices3: 'ستوديو تسويق لطب الأسنان: هوية بصرية وفيديو وتسويق رقمي.',
+        homeServices4: 'نظام توظيف للوظائف الطبية وغير الطبية بإدارة كاملة للإعلانات.',
+        homeSystemTitle: 'نظام عمولة شفاف',
+        homeSystemBody: 'كل مريض جديد عبر المنصة يسجل مع قيمة العمولة المتفق عليها ويمكن متابعته من لوحة التحكم.',
+        homeSystemCta: 'فتح لوحة التحكم',
+        heroWidgetTitle: 'لوحة شبكة الأسنان',
+        heroWidgetSubtitle: 'رؤية لحظية لحالة النظام',
+        heroWidgetStatus: 'Active · Encrypted',
+        heroStat1Label: 'العيادات المتصلة',
+        heroStat2Label: 'الأسئلة المسجلة',
+        heroStat3Label: 'طلبات التسويق',
+        heroStat2Delta: 'الاتصال بالمريض يتم من قبل الإدارة فقط.',
+        heroStat3Delta: 'محتوى طبي احترافي.',
+        heroChartTitle: 'منحنى نمو الشبكة',
+        askTitle: 'سجّل سؤالك المتعلق بالأسنان',
+        askSubtitle: 'فريق الإدارة سيتواصل معك بعد مراجعة حالتك. رقم هاتفك يستخدم فقط للتنسيق ولا يرسل للعيادات.',
+        askFullName: 'الاسم الكامل',
+        askPhone: 'رقم الهاتف',
+        askCategory: 'الفئة',
+        askCatPain: 'ألم الأسنان / علاج العصب',
+        askCatDenture: 'طقم أسنان',
+        askCatProsthetic: 'تعويض متحرك / جزئي',
+        askCatInjury: 'إصابة أو كسر',
+        askCatImplant: 'زراعة وجراحة',
+        askCatOther: 'أخرى',
+        askQuestionLabel: 'اشرح المشكلة بالتفصيل',
+        askQuestionPlaceholder: 'اكتب العمر، وقت بدء المشكلة، مكان الألم وأي علاجات سابقة...',
+        askPhotoLabel: 'رفع صورة (اختياري)',
+        askPhotoHint: 'الحد الموصى به ٢ ميغابايت. صورة واضحة للمنطقة المتضررة.',
+        askSubmit: 'إرسال السؤال للإدارة',
+        askInfoTitle: 'كيف يعمل النظام؟',
+        askInfo1: 'تسجل سؤالك وبيانات التواصل في النموذج.',
+        askInfo2: 'خلال ٢٤ ساعة يتم الاتصال بك لتوضيح المشكلة.',
+        askInfo3: 'ثم نرشح لك أقرب عيادة أو مختبر شريك.',
+        askPrivacyTitle: 'الخصوصية',
+        askPrivacyBody: 'بياناتك تبقى داخل المنصة ولا ترسل للعيادات بدون موافقتك. الاتصال الأول يتم فقط من قبل فريق الإدارة.',
+        clinicsTitle: 'البحث عن أقرب عيادة أو مختبر',
+        clinicsSubtitle: 'اختر الخدمة ليظهر لك أقرب مركز شريك على الخريطة مع الأسعار.',
+        clinicsServiceLabel: 'اختر خدمة أسنان',
+        clinicsUseLocation: 'استخدام موقعي',
+        clinicsReset: 'إعادة تعيين',
+        pricesTitle: 'قائمة الأسعار للخدمة المختارة',
+        pricesManageCta: 'إدارة الأسعار (إدارة)',
+        clinicsHowTitle: 'إضافة العيادات',
+        clinicsHowBody: 'من خلال لوحة الإدارة يمكن تسجيل العيادات والمختبرات وتحديد موقعها على الخريطة وربطها بالخدمات والأسعار.',
+        adsTitle: 'ستوديو تسويق ومحتوى لطب الأسنان',
+        adsSubtitle: 'من الهوية البصرية إلى الفيديو الاحترافي، كل ما تحتاجه عيادتك أو مختبرك، مع تحكم كامل من لوحة الإدارة.',
+        adsAdminCta: 'إدارة الباقات والطلبات',
+        adsGraphicTitle: 'تصميم جرافيك',
+        adsGraphicBody: 'شعارات، هوية بصرية، وتصاميم منصات التواصل خاصة بمجال الأسنان.',
+        adsContentTitle: 'إنشاء محتوى',
+        adsContentBody: 'خطط محتوى، كتابة نصوص، استراتيجية نشر وتحليل الأداء.',
+        adsVideoTitle: 'فيديو وتصوير',
+        adsVideoBody: 'تصوير العيادة، قبل/بعد العلاج، وإعلانات قصيرة للسوشيال ميديا.',
+        adsFrom: 'ابتداءً من',
+        adsFormTitle: 'طلب خدمة تسويقية',
+        adsFormName: 'اسم العيادة / المختبر',
+        adsFormPhone: 'رقم الهاتف',
+        adsFormService: 'نوع الخدمة',
+        adsFormDetails: 'تفاصيل المشروع',
+        adsFormSubmit: 'إرسال الطلب والتواصل',
+        adsFormNotesTitle: 'ملاحظات',
+        adsFormNote1: 'يمكن تعديل جميع الأسعار مباشرة من لوحة الإدارة.',
+        adsFormNote2: 'سيتم التواصل معك خلال ٢٤ ساعة بعد الإرسال.',
+        adsFormNote3: 'يمكن إرسال عقد رسمي بصيغة PDF عند الحاجة.',
+        jobsTitle: 'نظام التوظيف في شبكة الأسنان',
+        jobsSubtitle: 'نظام واحد للوظائف الطبية وغير الطبية مع إدارة كاملة للإعلانات.',
+        jobsAdminCta: 'إدارة الوظائف',
+        jobsDentistryTitle: 'وظائف مرتبطة بطب الأسنان',
+        jobsOtherTitle: 'وظائف مساندة / غير طبية',
+        adminLoginTitle: 'تسجيل دخول الإدارة',
+        adminLoginSubtitle: 'سجّل الدخول لإدارة العيادات، الأسعار، الأسئلة، طلبات التسويق والوظائف. في هذا العرض تحفظ البيانات داخل المتصفح فقط.',
+        adminLoginUser: 'اسم المستخدم',
+        adminLoginPass: 'كلمة المرور',
+        adminLoginSubmit: 'دخول اللوحة',
+        adminDashTitle: 'لوحة تحكم DentLin',
+        adminDashSubtitle: 'إدارة موحدة للعيادات، الخدمات، أسئلة المرضى، طلبات التسويق والوظائف.',
+        adminLogout: 'تسجيل خروج',
+        adminTabAnalytics: 'الإحصائيات والحالة',
+        adminTabClinics: 'العيادات والمختبرات',
+        adminTabServices: 'الخدمات والأسعار',
+        adminTabQuestions: 'أسئلة المرضى',
+        adminTabAds: 'طلبات التسويق',
+        adminTabJobs: 'الوظائف',
+        adminTabAdmins: 'المدراء',
+        adminSecurityTitle: 'أمان النسخة التجريبية',
+        adminSecurityBody: 'كل البيانات تحفظ في هذا المتصفح ولا ترسل لسيرفر خارجي. للبيئات الفعلية يجب ربطها بـ API وقاعدة بيانات.',
+        analyticsVisitsLabel: 'إجمالي زيارات المنصة',
+        analyticsVisitsHint: 'كل عملية تحميل للصفحة تحتسب زيارة.',
+        analyticsNearestLabel: 'البحث عن أقرب عيادة',
+        analyticsNearestHint: 'كل ضغطة على زر «استخدام موقعي».',
+        analyticsQuestionsLabel: 'عدد الأسئلة',
+        analyticsQuestionsHint: 'كل الفئات.',
+        analyticsTopServicesTitle: 'أكثر الخدمات بحثاً',
+        adminClinicsTitle: 'العيادات والمختبرات المسجلة',
+        adminClinicsAdd: 'إضافة مركز جديد',
+        adminServicesTitle: 'خدمات الأسنان والأسعار',
+        adminServicesAdd: 'إضافة خدمة',
+        adminQuestionsTitle: 'أسئلة المرضى',
+        adminAdsTitle: 'طلبات التسويق',
+        adminJobsTitle: 'إعلانات الوظائف',
+        adminJobsAdd: 'إضافة وظيفة جديدة',
+        adminAdminsTitle: 'إدارة المدراء',
+        adminAdminsAdd: 'إضافة مدير',
+        footerBrand: 'DentLin Connect – شبكة أسنان فاخرة',
+        footerAddress: 'طهران · تعاون مع عيادات ومختبرات مختارة · هاتف: ‎+98 912 000 0000‎',
+        footerCall: 'اتصال مباشر',
+        footerRules: 'الشروط والخصوصية',
+      },
+    };
+
+    let currentLang = 'fa';
+
+    function applyTranslations() {
+      const dict = translations[currentLang] || translations.fa;
+      document.documentElement.lang = currentLang;
+      document.body.classList.toggle('rtl', currentLang !== 'en');
+      document.body.classList.toggle('ltr', currentLang === 'en');
+
+      $$('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      $$('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) el.placeholder = dict[key];
+      });
+    }
+
+    function initLang() {
+      const saved = localStorage.getItem('dentlin_lang') || 'fa';
+      currentLang = saved;
+      const select = document.getElementById('langSwitcher');
+      select.value = currentLang;
+      select.addEventListener('change', () => {
+        currentLang = select.value;
+        localStorage.setItem('dentlin_lang', currentLang);
+        applyTranslations();
+      });
+      applyTranslations();
+    }
+
+    // =====================
+    // Map & Clinics
+    // =====================
+    let map = null;
+    let clinicMarkers = [];
+
+    function initMapIfNeeded() {
+      if (map) {
+        refreshMapMarkers();
+        return;
+      }
+      const mapEl = document.getElementById('map');
+      if (!mapEl) return;
+      map = L.map('map').setView([35.72, 51.42], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      }).addTo(map);
+      refreshMapMarkers();
+    }
+
+    function refreshMapMarkers(highlightId = null) {
+      if (!map) return;
+      clinicMarkers.forEach((m) => m.remove());
+      clinicMarkers = [];
+      state.clinics.forEach((clinic) => {
+        if (clinic.lat && clinic.lng) {
+          const marker = L.marker([clinic.lat, clinic.lng]).addTo(map);
+          marker.bindPopup(`<b>${clinic.name}</b><br>${clinic.address}`);
+          if (clinic.id === highlightId) {
+            marker.openPopup();
+          }
+          clinicMarkers.push(marker);
+        }
+      });
+      if (state.clinics.length > 0) {
+        const latLngs = state.clinics.filter(c => c.lat && c.lng).map(c => [c.lat, c.lng]);
+        if (latLngs.length) {
+          const bounds = L.latLngBounds(latLngs);
+          map.fitBounds(bounds.pad(0.3));
+        }
+      }
+    }
+
+    function renderServiceSelect() {
+      const select = document.getElementById('clinicServiceSelect');
+      if (!select) return;
+      select.innerHTML = '';
+      state.services.forEach((s) => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name} (${s.category})`;
+        select.appendChild(opt);
+      });
+      select.addEventListener('change', () => {
+        renderServicePriceList();
+        const serviceId = select.value;
+        if (!state.analytics.serviceHits[serviceId]) state.analytics.serviceHits[serviceId] = 0;
+        state.analytics.serviceHits[serviceId]++;
+        persistState();
+        renderAnalytics();
+      });
+      renderServicePriceList();
+    }
+
+    function renderServicePriceList() {
+      const container = document.getElementById('servicePriceList');
+      const select = document.getElementById('clinicServiceSelect');
+      if (!container || !select) return;
+      const serviceId = select.value;
+      const service = state.services.find((s) => s.id === serviceId);
+      container.innerHTML = '';
+      if (!service) return;
+
+      const header = document.createElement('div');
+      header.className = 'mb-2 text-[0.72rem] text-slate-200';
+      header.textContent = service.name;
+      container.appendChild(header);
+
+      const list = document.createElement('div');
+      list.className = 'space-y-1';
+
+      state.clinics.forEach((clinic) => {
+        const price = clinic.services[serviceId] ?? service.basePrice;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-2';
+        row.innerHTML = `
+          <div>
+            <p class="text-[0.72rem] text-slate-100">${clinic.name}</p>
+            <p class="text-[0.65rem] text-slate-400">${clinic.type === 'lab' ? 'لابراتوار پروتز' : 'کلینیک دندانپزشکی'}</p>
+          </div>
+          <div class="text-right text-[0.72rem] text-sky-200">
+            <p>${price.toLocaleString('fa-IR')} ${state.adPrices.currency}</p>
+          </div>
+        `;
+        list.appendChild(row);
+      });
+
+      container.appendChild(list);
+    }
+
+    function findNearestClinic(userLat, userLng) {
+      let nearest = null;
+      let minDist = Infinity;
+      state.clinics.forEach((clinic) => {
+        if (!clinic.lat || !clinic.lng) return;
+        const d = haversineDistance(userLat, userLng, clinic.lat, clinic.lng);
+        if (d < minDist) {
+          minDist = d;
+          nearest = { clinic, distance: d };
+        }
+      });
+      return nearest;
+    }
+
+    function setupClinicPage() {
+      document.getElementById('btnUseLocation').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          createToast('مرورگر شما موقعیت مکانی را پشتیبانی نمی‌کند.', 'error');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            state.analytics.nearestSearches = (state.analytics.nearestSearches || 0) + 1;
+            persistState();
+            renderAnalytics();
+            const nearest = findNearestClinic(latitude, longitude);
+            const info = document.getElementById('nearestClinicInfo');
+            if (nearest && info) {
+              const { clinic, distance } = nearest;
+              const gmapUrl = `https://www.google.com/maps/dir/${latitude},${longitude}/${clinic.lat},${clinic.lng}`;
+              info.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-[0.75rem] font-semibold text-sky-200">${clinic.name}</p>
+                    <p class="mt-0.5 text-[0.7rem] text-slate-300">${clinic.address}</p>
+                    <p class="mt-0.5 text-[0.7rem] text-slate-300">${clinic.phone || ''}</p>
+                  </div>
+                  <div class="text-right text-[0.7rem] text-emerald-300">
+                    ${distance.toFixed(2)} km
+                  </div>
+                </div>
+                <a href="${gmapUrl}" target="_blank" class="mt-2 inline-flex items-center gap-1 rounded-full border border-sky-500/60 bg-sky-500/10 px-3 py-1.5 text-[0.7rem] text-sky-100 hover:bg-sky-500/20">مشاهده مسیر در نقشه</a>
+              `;
+              info.classList.remove('hidden');
+              initMapIfNeeded();
+              map.setView([clinic.lat, clinic.lng], 14);
+              refreshMapMarkers(clinic.id);
+              createToast('نزدیک‌ترین مرکز برای شما یافت شد.', 'info');
+            }
+          },
+          () => {
+            createToast('دسترسی به موقعیت مکانی رد شد.', 'error');
+          }
+        );
+      });
+
+      document.getElementById('btnResetLocation').addEventListener('click', () => {
+        const info = document.getElementById('nearestClinicInfo');
+        if (info) info.classList.add('hidden');
+        if (map) {
+          refreshMapMarkers();
+        }
+      });
+    }
+
+    // =====================
+    // Forms: Questions, Ads, Jobs
+    // =====================
+    function setupQuestionForm() {
+      const form = document.getElementById('questionForm');
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const entry = {
+          id: generateId('q'),
+          fullName: data.get('fullName'),
+          phone: data.get('phone'),
+          category: data.get('category'),
+          question: data.get('question'),
+          createdAt: new Date().toISOString(),
+          photo: null,
+        };
+
+        const file = data.get('photo');
+        if (file && file.size) {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          entry.photo = base64;
+        }
+
+        state.questions.unshift(entry);
+        persistState();
+        form.reset();
+        createToast('پرسش شما با موفقیت ثبت شد. ادمین در اولین فرصت تماس خواهد گرفت.', 'success');
+        renderQuestionsAdmin();
+        renderAnalytics();
+        updateHeroStats();
+      });
+    }
+
+    function setupAdOrderForm() {
+      const form = document.getElementById('adOrderForm');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const entry = {
+          id: generateId('ad'),
+          client: data.get('client'),
+          phone: data.get('phone'),
+          service: data.get('service'),
+          details: data.get('details'),
+          createdAt: new Date().toISOString(),
+        };
+        state.adOrders.unshift(entry);
+        persistState();
+        form.reset();
+        createToast('درخواست تبلیغات با موفقیت ثبت شد. به‌زودی با شما تماس می‌گیریم.', 'success');
+        renderAdsAdmin();
+        updateHeroStats();
+      });
+    }
+
+    function renderJobsPublic() {
+      const dentEl = document.getElementById('jobs-dentistry');
+      const otherEl = document.getElementById('jobs-other');
+      dentEl.innerHTML = '';
+      otherEl.innerHTML = '';
+      state.jobs.forEach((job) => {
+        const card = document.createElement('div');
+        card.className = 'glass-soft rounded-2xl border border-slate-600/60 p-3 flex flex-col gap-2';
+        card.innerHTML = `
+          <div>
+            <p class="text-[0.75rem] font-semibold text-sky-200">${job.title}</p>
+            <p class="mt-0.5 text-[0.7rem] text-slate-300">${job.description}</p>
+          </div>
+          <button class="pill self-start border border-emerald-500/60 bg-emerald-500/10 px-3 py-1.5 text-[0.7rem] text-emerald-100 hover:bg-emerald-500/20" data-job-apply="${job.id}">ارسال درخواست</button>
+        `;
+        if (job.category === 'dentistry') dentEl.appendChild(card); else otherEl.appendChild(card);
+      });
+
+      $$('[data-job-apply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-job-apply');
+          openJobApplyModal(id);
+        });
+      });
+    }
+
+    function openJobApplyModal(jobId) {
+      const job = state.jobs.find((j) => j.id === jobId);
+      if (!job) return;
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xl';
+
+      overlay.innerHTML = `
+        <div class="glass-soft w-full max-w-md rounded-3xl border border-emerald-500/40 p-5 text-[0.75rem]">
+          <div class="flex items-center justify-between">
+            <p class="font-semibold text-emerald-200">درخواست برای: ${job.title}</p>
+            <button class="pill border border-slate-600/70 px-2 py-1 text-[0.7rem] text-slate-200 hover:bg-slate-800" data-close>×</button>
+          </div>
+          <p class="mt-1 text-[0.7rem] text-slate-300">${job.description}</p>
+          <form class="mt-3 space-y-3" id="jobApplyForm">
+            <label class="space-y-1">
+              <span class="text-slate-200">نام و نام خانوادگی</span>
+              <input required name="name" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/80 px-3 py-2 text-[0.75rem] text-slate-100" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-200">شماره تماس</span>
+              <input required name="phone" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/80 px-3 py-2 text-[0.75rem] text-slate-100" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-slate-200">لینک رزومه / توضیحات</span>
+              <textarea name="cv" rows="3" class="w-full rounded-2xl border border-slate-600/70 bg-slate-950/80 px-3 py-2 text-[0.75rem] text-slate-100"></textarea>
+            </label>
+            <button class="pill w-full bg-emerald-500 px-4 py-2 text-[0.75rem] font-semibold text-slate-900 hover:bg-emerald-400" type="submit">ارسال درخواست</button>
+          </form>
+        </div>
+      `;
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay || e.target.matches('[data-close]')) overlay.remove();
+      });
+
+      overlay.querySelector('#jobApplyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(e.target);
+        state.applications.push({
+          id: generateId('app'),
+          jobId,
+          name: data.get('name'),
+          phone: data.get('phone'),
+          cv: data.get('cv'),
+          createdAt: new Date().toISOString(),
+        });
+        persistState();
+        createToast('درخواست شغلی شما ثبت شد.', 'success');
+        overlay.remove();
+      });
+
+      document.body.appendChild(overlay);
+    }
+
+    // =====================
+    // Admin: Auth
+    // =====================
+    function currentAdmin() {
+      return state.admins.find((a) => a.id === state.session.currentAdminId) || null;
+    }
+
+    function requireAdmin() {
+      if (!currentAdmin()) {
+        navigate('admin-login');
+        return false;
+      }
+      return true;
+    }
+
+    function setupAdminAuth() {
+      const loginForm = document.getElementById('adminLoginForm');
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(loginForm);
+        const username = data.get('username');
+        const password = data.get('password');
+        const admin = state.admins.find((a) => a.username === username && a.password === password);
+        if (!admin) {
+          createToast('نام کاربری یا رمز عبور نادرست است.', 'error');
+          return;
+        }
+        state.session.currentAdminId = admin.id;
+        persistState();
+        createToast('ورود موفقیت‌آمیز بود.', 'success');
+        updateAdminHeader();
+        navigate('admin');
+        renderAdminAll();
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        state.session.currentAdminId = null;
+        persistState();
+        updateAdminHeader();
+        navigate('home');
+        createToast('با موفقیت خارج شدید.', 'info');
+      });
+    }
+
+    function updateAdminHeader() {
+      const span = document.getElementById('adminCurrentUser');
+      const admin = currentAdmin();
+      if (!span) return;
+      span.textContent = admin ? `Admin: ${admin.username}` : '—';
+    }
+
+    // =====================
+    // Admin: Tabs
+    // =====================
+    function setupAdminTabs() {
+      $$('.admin-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!requireAdmin()) return;
+          const target = btn.getAttribute('data-admin-tab');
+          $$('.admin-tab-btn').forEach((b) => {
+            if (b === btn) {
+              b.classList.add('border-sky-500/40', 'bg-sky-500/15', 'text-sky-100');
+            } else {
+              b.classList.remove('border-sky-500/40', 'bg-sky-500/15', 'text-sky-100');
+            }
+          });
+          $$('.admin-tab').forEach((tab) => {
+            tab.classList.add('hidden');
+          });
+          const active = document.getElementById(`admin-tab-${target}`);
+          if (active) active.classList.remove('hidden');
+        });
+      });
+    }
+
+    // =====================
+    // Admin: Clinics CRUD
+    // =====================
+    function renderClinicsAdmin() {
+      const list = document.getElementById('adminClinicsList');
+      list.innerHTML = '';
+      state.clinics.forEach((clinic) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 space-y-2';
+        div.innerHTML = `
+          <div class="flex items-center justify-between">
+            <input value="${clinic.name}" data-field="name" class="w-1/2 rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.72rem] text-slate-100" />
+            <select data-field="type" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100">
+              <option value="clinic" ${clinic.type === 'clinic' ? 'selected' : ''}>کلینیک</option>
+              <option value="lab" ${clinic.type === 'lab' ? 'selected' : ''}>لابراتوار</option>
+            </select>
+          </div>
+          <div class="grid gap-2 md:grid-cols-2">
+            <input value="${clinic.address}" data-field="address" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="آدرس" />
+            <input value="${clinic.phone || ''}" data-field="phone" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="تلفن" />
+          </div>
+          <div class="grid gap-2 md:grid-cols-3">
+            <input value="${clinic.lat || ''}" data-field="lat" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="Latitude" />
+            <input value="${clinic.lng || ''}" data-field="lng" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="Longitude" />
+            <button class="pill border border-emerald-500/60 bg-emerald-500/10 px-2 py-1 text-[0.68rem] text-emerald-100 hover:bg-emerald-500/20" data-use-location>استفاده از موقعیت من</button>
+          </div>
+          <div class="flex items-center justify-between">
+            <button class="pill border border-sky-500/60 bg-sky-500/10 px-3 py-1 text-[0.68rem] text-sky-100 hover:bg-sky-500/20" data-save>ذخیره</button>
+            <button class="pill border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-[0.68rem] text-rose-100 hover:bg-rose-500/20" data-delete>حذف</button>
+          </div>
+        `;
+
+        div.querySelector('[data-save]').addEventListener('click', () => {
+          const fields = div.querySelectorAll('[data-field]');
+          fields.forEach((input) => {
+            const field = input.getAttribute('data-field');
+            let val = input.value;
+            if (field === 'lat' || field === 'lng') val = parseFloat(val) || null;
+            clinic[field] = val;
+          });
+          persistState();
+          createToast('اطلاعات مرکز ذخیره شد.', 'success');
+          renderServicePriceList();
+          refreshMapMarkers();
+        });
+
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          state.clinics = state.clinics.filter((c) => c.id !== clinic.id);
+          persistState();
+          renderClinicsAdmin();
+          renderServicePriceList();
+          refreshMapMarkers();
+          updateHeroStats();
+        });
+
+        div.querySelector('[data-use-location]').addEventListener('click', () => {
+          if (!navigator.geolocation) {
+            createToast('دسترسی به موقعیت مکانی امکان‌پذیر نیست.', 'error');
+            return;
+          }
+          navigator.geolocation.getCurrentPosition((pos) => {
+            clinic.lat = pos.coords.latitude;
+            clinic.lng = pos.coords.longitude;
+            persistState();
+            renderClinicsAdmin();
+            refreshMapMarkers();
+            createToast('موقعیت مرکز روی مختصات فعلی شما تنظیم شد.', 'success');
+          });
+        });
+
+        list.appendChild(div);
+      });
+
+      document.getElementById('btnAddClinic').onclick = () => {
+        state.clinics.push({
+          id: generateId('clinic'),
+          name: 'مرکز جدید بدون نام',
+          type: 'clinic',
+          address: '',
+          lat: null,
+          lng: null,
+          phone: '',
+          services: {},
+        });
+        persistState();
+        renderClinicsAdmin();
+        renderServicePriceList();
+        refreshMapMarkers();
+        updateHeroStats();
+      };
+    }
+
+    // =====================
+    // Admin: Services & Prices
+    // =====================
+    function renderServicesAdmin() {
+      const list = document.getElementById('adminServicesList');
+      list.innerHTML = '';
+
+      const adPriceBox = document.createElement('div');
+      adPriceBox.className = 'rounded-2xl border border-fuchsia-500/40 bg-slate-950/80 p-3 mb-3';
+      adPriceBox.innerHTML = `
+        <p class="text-[0.72rem] font-semibold text-fuchsia-200">تعرفه خدمات تبلیغات</p>
+        <div class="mt-2 grid gap-2 md:grid-cols-3 text-[0.7rem]">
+          <label class="space-y-1">
+            <span>طراحی گرافیک (${state.adPrices.currency})</span>
+            <input value="${state.adPrices.graphic}" data-adprice="graphic" type="number" class="w-full rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+          </label>
+          <label class="space-y-1">
+            <span>تولید محتوا (${state.adPrices.currency})</span>
+            <input value="${state.adPrices.content}" data-adprice="content" type="number" class="w-full rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+          </label>
+          <label class="space-y-1">
+            <span>ویدئوگرافی (${state.adPrices.currency})</span>
+            <input value="${state.adPrices.video}" data-adprice="video" type="number" class="w-full rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+          </label>
+        </div>
+        <button class="mt-2 pill border border-fuchsia-500/60 bg-fuchsia-500/10 px-3 py-1.5 text-[0.7rem] text-fuchsia-100 hover:bg-fuchsia-500/20" id="btnSaveAdPrices">ذخیره تعرفه‌های تبلیغات</button>
+      `;
+      list.appendChild(adPriceBox);
+
+      document.getElementById('btnSaveAdPrices').onclick = () => {
+        $$('[data-adprice]').forEach((input) => {
+          const key = input.getAttribute('data-adprice');
+          state.adPrices[key] = parseInt(input.value) || 0;
+        });
+        persistState();
+        renderAdPricesPublic();
+        createToast('تعرفه‌های تبلیغات ذخیره شد.', 'success');
+      };
+
+      state.services.forEach((srv) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 space-y-2';
+        div.innerHTML = `
+          <div class="grid gap-2 md:grid-cols-3">
+            <input value="${srv.name}" data-field="name" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="عنوان خدمت" />
+            <input value="${srv.category}" data-field="category" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="دسته‌بندی" />
+            <input value="${srv.basePrice}" data-field="basePrice" type="number" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" placeholder="قیمت پایه" />
+          </div>
+          <div class="flex items-center justify-between">
+            <button class="pill border border-sky-500/60 bg-sky-500/10 px-3 py-1 text-[0.68rem] text-sky-100 hover:bg-sky-500/20" data-save>ذخیره</button>
+            <button class="pill border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-[0.68rem] text-rose-100 hover:bg-rose-500/20" data-delete>حذف</button>
+          </div>
+        `;
+
+        div.querySelector('[data-save]').addEventListener('click', () => {
+          const fields = div.querySelectorAll('[data-field]');
+          fields.forEach((input) => {
+            const field = input.getAttribute('data-field');
+            let val = input.value;
+            if (field === 'basePrice') val = parseInt(val) || 0;
+            srv[field] = val;
+          });
+          persistState();
+          renderServiceSelect();
+          createToast('خدمت ذخیره شد.', 'success');
+        });
+
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          state.services = state.services.filter((s) => s.id !== srv.id);
+          persistState();
+          renderServicesAdmin();
+          renderServiceSelect();
+        });
+
+        list.appendChild(div);
+      });
+
+      document.getElementById('btnAddService').onclick = () => {
+        state.services.push({
+          id: generateId('srv'),
+          name: 'خدمت جدید',
+          category: 'عمومی',
+          basePrice: 0,
+          unit: 'تومان',
+        });
+        persistState();
+        renderServicesAdmin();
+        renderServiceSelect();
+      };
+    }
+
+    function renderAdPricesPublic() {
+      const { graphic, content, video, currency } = state.adPrices;
+      const fmt = (v) => v ? v.toLocaleString('fa-IR') + ' ' + currency : '—';
+      const elG = document.getElementById('price-graphic');
+      const elC = document.getElementById('price-content');
+      const elV = document.getElementById('price-video');
+      if (elG) elG.textContent = fmt(graphic);
+      if (elC) elC.textContent = fmt(content);
+      if (elV) elV.textContent = fmt(video);
+    }
+
+    // =====================
+    // Admin: Questions & Ads
+    // =====================
+    function renderQuestionsAdmin() {
+      const list = document.getElementById('adminQuestionsList');
+      list.innerHTML = '';
+      if (!state.questions.length) {
+        list.textContent = 'هنوز پرسشی ثبت نشده است.';
+        return;
+      }
+      state.questions.forEach((q) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 flex flex-col gap-2';
+        const date = new Date(q.createdAt).toLocaleString('fa-IR');
+        div.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[0.75rem] font-semibold text-sky-200">${q.fullName}</p>
+              <p class="text-[0.7rem] text-slate-300">${q.phone}</p>
+            </div>
+            <div class="text-right text-[0.68rem] text-slate-400">
+              <p>${q.category}</p>
+              <p>${date}</p>
+            </div>
+          </div>
+          <p class="text-[0.7rem] text-slate-200">${q.question}</p>
+          <div class="flex gap-2 text-[0.68rem]">
+            ${q.photo ? '<button data-view-photo class="pill border border-sky-500/60 bg-sky-500/10 px-3 py-1 text-sky-100 hover:bg-sky-500/20">مشاهده عکس</button>' : ''}
+            <button data-delete class="pill border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-rose-100 hover:bg-rose-500/20">حذف</button>
+          </div>
+        `;
+
+        const viewBtn = div.querySelector('[data-view-photo]');
+        if (viewBtn) {
+          viewBtn.addEventListener('click', () => {
+            const overlay = document.createElement('div');
+            overlay.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xl';
+            overlay.innerHTML = `
+              <div class="glass-soft rounded-3xl border border-sky-500/40 p-4">
+                <img src="${q.photo}" alt="Question photo" class="max-h-[60vh] rounded-2xl" />
+              </div>
+            `;
+            overlay.addEventListener('click', () => overlay.remove());
+            document.body.appendChild(overlay);
+          });
+        }
+
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          state.questions = state.questions.filter((x) => x.id !== q.id);
+          persistState();
+          renderQuestionsAdmin();
+          renderAnalytics();
+          updateHeroStats();
+        });
+
+        list.appendChild(div);
+      });
+    }
+
+    function renderAdsAdmin() {
+      const list = document.getElementById('adminAdsList');
+      list.innerHTML = '';
+      if (!state.adOrders.length) {
+        list.textContent = 'هنوز سفارشی ثبت نشده است.';
+        return;
+      }
+      state.adOrders.forEach((o) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 flex flex-col gap-2';
+        const date = new Date(o.createdAt).toLocaleString('fa-IR');
+        div.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-[0.75rem] font-semibold text-sky-200">${o.client}</p>
+              <p class="text-[0.7rem] text-slate-300">${o.phone}</p>
+            </div>
+            <div class="text-right text-[0.68rem] text-slate-400">
+              <p>${o.service}</p>
+              <p>${date}</p>
+            </div>
+          </div>
+          <p class="text-[0.7rem] text-slate-200">${o.details}</p>
+          <button class="pill self-start border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-[0.68rem] text-rose-100 hover:bg-rose-500/20" data-delete>حذف</button>
+        `;
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          state.adOrders = state.adOrders.filter((x) => x.id !== o.id);
+          persistState();
+          renderAdsAdmin();
+          updateHeroStats();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    // =====================
+    // Admin: Jobs & Admins
+    // =====================
+    function renderJobsAdmin() {
+      const list = document.getElementById('adminJobsList');
+      list.innerHTML = '';
+      state.jobs.forEach((job) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 space-y-2';
+        div.innerHTML = `
+          <div class="grid gap-2 md:grid-cols-3">
+            <input value="${job.title}" data-field="title" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+            <input value="${job.description}" data-field="description" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+            <select data-field="category" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100">
+              <option value="dentistry" ${job.category === 'dentistry' ? 'selected' : ''}>مرتبط با دندانپزشکی</option>
+              <option value="other" ${job.category === 'other' ? 'selected' : ''}>غیرمرتبط / پشتیبانی</option>
+            </select>
+          </div>
+          <div class="flex items-center justify-between">
+            <button class="pill border border-sky-500/60 bg-sky-500/10 px-3 py-1 text-[0.68rem] text-sky-100 hover:bg-sky-500/20" data-save>ذخیره</button>
+            <button class="pill border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-[0.68rem] text-rose-100 hover:bg-rose-500/20" data-delete>حذف</button>
+          </div>
+        `;
+        div.querySelector('[data-save]').addEventListener('click', () => {
+          div.querySelectorAll('[data-field]').forEach((input) => {
+            const field = input.getAttribute('data-field');
+            job[field] = input.value;
+          });
+          persistState();
+          renderJobsPublic();
+          createToast('آگهی ذخیره شد.', 'success');
+        });
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          state.jobs = state.jobs.filter((j) => j.id !== job.id);
+          persistState();
+          renderJobsAdmin();
+          renderJobsPublic();
+        });
+        list.appendChild(div);
+      });
+
+      document.getElementById('btnAddJob').onclick = () => {
+        state.jobs.push({
+          id: generateId('job'),
+          title: 'عنوان شغل جدید',
+          description: 'توضیح کوتاه درباره محل کار و شرایط',
+          category: 'dentistry',
+        });
+        persistState();
+        renderJobsAdmin();
+        renderJobsPublic();
+      };
+    }
+
+    function renderAdminsAdmin() {
+      const list = document.getElementById('adminAdminsList');
+      list.innerHTML = '';
+      state.admins.forEach((admin) => {
+        const div = document.createElement('div');
+        div.className = 'rounded-2xl border border-slate-700/70 bg-slate-950/90 p-3 flex items-center justify-between gap-3';
+        div.innerHTML = `
+          <div class="flex-1 grid gap-2 md:grid-cols-2">
+            <input value="${admin.username}" data-field="username" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+            <input value="${admin.password}" data-field="password" class="rounded-xl border border-slate-700/70 bg-slate-900/80 px-2 py-1 text-[0.7rem] text-slate-100" />
+          </div>
+          <div class="flex gap-2">
+            <button class="pill border border-sky-500/60 bg-sky-500/10 px-3 py-1 text-[0.68rem] text-sky-100 hover:bg-sky-500/20" data-save>ذخیره</button>
+            <button class="pill border border-rose-500/60 bg-rose-500/10 px-3 py-1 text-[0.68rem] text-rose-100 hover:bg-rose-500/20" data-delete>حذف</button>
+          </div>
+        `;
+        div.querySelector('[data-save]').addEventListener('click', () => {
+          div.querySelectorAll('[data-field]').forEach((input) => {
+            const field = input.getAttribute('data-field');
+            admin[field] = input.value;
+          });
+          persistState();
+          createToast('اطلاعات ادمین ذخیره شد.', 'success');
+        });
+        div.querySelector('[data-delete]').addEventListener('click', () => {
+          if (admin.role === 'super') {
+            createToast('حذف ادمین اصلی مجاز نیست.', 'error');
+            return;
+          }
+          state.admins = state.admins.filter((a) => a.id !== admin.id);
+          persistState();
+          renderAdminsAdmin();
+        });
+        list.appendChild(div);
+      });
+
+      document.getElementById('btnAddAdmin').onclick = () => {
+        state.admins.push({
+          id: generateId('admin'),
+          username: 'new-admin',
+          password: 'password',
+          role: 'normal',
+        });
+        persistState();
+        renderAdminsAdmin();
+      };
+    }
+
+    // =====================
+    // Analytics & Hero Stats
+    // =====================
+    function renderAnalytics() {
+      const v = document.getElementById('statTotalVisits');
+      const n = document.getElementById('statNearestSearches');
+      const q = document.getElementById('statQuestions');
+      if (v) v.textContent = state.analytics.visits || 0;
+      if (n) n.textContent = state.analytics.nearestSearches || 0;
+      if (q) q.textContent = state.questions.length;
+
+      const topContainer = document.getElementById('topServicesList');
+      if (topContainer) {
+        topContainer.innerHTML = '';
+        const entries = Object.entries(state.analytics.serviceHits || {});
+        if (!entries.length) {
+          topContainer.textContent = 'هنوز داده‌ای ثبت نشده است.';
+        } else {
+          entries
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .forEach(([serviceId, count]) => {
+              const service = state.services.find((s) => s.id === serviceId);
+              if (!service) return;
+              const row = document.createElement('div');
+              row.className = 'flex items-center justify-between rounded-xl bg-slate-900/80 px-3 py-1.5';
+              row.innerHTML = `<span class="text-[0.7rem] text-slate-100">${service.name}</span><span class="text-[0.7rem] text-sky-300">${count}</span>`;
+              topContainer.appendChild(row);
+            });
+        }
+      }
+
+      drawHeroSparkline();
+    }
+
+    function updateHeroStats() {
+      const c = document.getElementById('heroClinicsCount');
+      const q = document.getElementById('heroQuestionsCount');
+      const o = document.getElementById('heroOrdersCount');
+      const g = document.getElementById('heroGrowthLabel');
+      if (c) c.textContent = state.clinics.length;
+      if (q) q.textContent = state.questions.length;
+      if (o) o.textContent = state.adOrders.length;
+      if (g) g.textContent = `+${(state.questions.length + state.adOrders.length + state.clinics.length).toString()}%`;
+    }
+
+    function drawHeroSparkline() {
+      const canvas = document.getElementById('heroSparkline');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = (canvas.width = canvas.clientWidth * window.devicePixelRatio);
+      const h = (canvas.height = canvas.clientHeight * window.devicePixelRatio);
+      ctx.clearRect(0, 0, w, h);
+      const points = [];
+      const total = state.questions.length + state.adOrders.length + state.clinics.length;
+      for (let i = 0; i < 12; i++) {
+        const base = (i / 11) * 0.6 + 0.2;
+        const jitter = (Math.random() - 0.5) * 0.08;
+        points.push(Math.max(0.1, Math.min(0.95, base + jitter)) * (total ? 1 : 0.4));
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, h * (1 - points[0]));
+      points.forEach((p, i) => {
+        const x = (i / 11) * w;
+        const y = h * (1 - p);
+        ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
+      ctx.lineWidth = 2 * window.devicePixelRatio;
+      ctx.stroke();
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const gradient = ctx.createLinearGradient(0, 0, 0, h);
+      gradient.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+      gradient.addColorStop(1, 'rgba(15, 23, 42, 0.0)');
+      ctx.fillStyle = gradient;
+      ctx.fill();
+    }
+
+    // =====================
+    // Navigation Listeners
+    // =====================
+    function setupNavigation() {
+      $$('[data-nav]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const page = btn.getAttribute('data-nav');
+          if (page === 'admin-login' || page === 'admin') {
+            navigate(page === 'admin' ? 'admin' : 'admin-login');
+          } else {
+            navigate(page);
+          }
+          const mobileNav = document.getElementById('mobileNav');
+          if (mobileNav) mobileNav.classList.add('hidden');
+        });
+      });
+
+      document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+        const mobileNav = document.getElementById('mobileNav');
+        mobileNav.classList.toggle('hidden');
+      });
+
+      window.addEventListener('hashchange', () => {
+        const page = window.location.hash.replace('#', '') || 'home';
+        if (pages.includes(page)) navigate(page);
+      });
+    }
+
+    // =====================
+    // Admin: render all
+    // =====================
+    function renderAdminAll() {
+      if (!currentAdmin()) return;
+      renderClinicsAdmin();
+      renderServicesAdmin();
+      renderQuestionsAdmin();
+      renderAdsAdmin();
+      renderJobsAdmin();
+      renderAdminsAdmin();
+      renderAnalytics();
+      updateAdminHeader();
+    }
+
+    // =====================
+    // Init
+    // =====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initTheme();
+      initLang();
+      setupNavigation();
+      setupClinicPage();
+      setupQuestionForm();
+      setupAdOrderForm();
+      setupAdminAuth();
+      setupAdminTabs();
+      renderServiceSelect();
+      renderAdPricesPublic();
+      renderJobsPublic();
+      renderAnalytics();
+      updateHeroStats();
+
+      if (state.session.currentAdminId) updateAdminHeader();
+
+      const initialPage = window.location.hash.replace('#', '') || 'home';
+      navigate(initialPage);
+
+      window.addEventListener('resize', drawHeroSparkline);
+    });
+  </script>
+</body>
+</html>
